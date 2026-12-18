@@ -1,0 +1,4149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunlit Linen — Cozy Habit Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-linen: #EFECE6;
+      --bg-vellum: #FAF8F5;
+      --bg-vellum-hover: #F5F1EA;
+      --bg-pill: #E6E1D8;
+      --ink-pine: #242925;
+      --ink-sage: #616B63;
+      --ink-muted: #8A938C;
+      --accent-moss: #3B6E52;
+      --accent-moss-dark: #2D5640;
+      --accent-moss-soft: #E5EFE9;
+      --accent-honey: #C48A3F;
+      --accent-honey-soft: #F7EFE2;
+      --border-hairline: #DED9CF;
+      --border-strong: #CEC7BA;
+      --danger-rust: #B54A3E;
+      --danger-soft: #F9EAE8;
+
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --radius-input: 10px;
+      --shadow-paper: 0 2px 10px rgba(36, 41, 37, 0.035), 0 1px 2px rgba(36, 41, 37, 0.04);
+      --shadow-popover: 0 14px 36px rgba(36, 41, 37, 0.14), 0 2px 8px rgba(36, 41, 37, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-linen);
+      color: var(--ink-pine);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent-moss);
+      outline-offset: 2px;
+    }
+
+    /* Subtle organic paper grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image: radial-gradient(rgba(36, 41, 37, 0.07) 0.65px, transparent 0.65px);
+      background-size: 16px 16px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Header */
+    .journal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--accent-moss);
+      box-shadow: var(--shadow-paper);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink-pine);
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--ink-sage);
+      margin-top: 2px;
+    }
+
+    /* Two-Tab Segmented Switcher */
+    .tab-switcher {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-sage);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-pine);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-vellum);
+      color: var(--ink-pine);
+      box-shadow: 0 2px 6px rgba(36, 41, 37, 0.08);
+    }
+
+    .tab-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panelReveal 0.25s ease-out;
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Paper Surface Card */
+    .paper-card {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-paper);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    /* Date Navigator & Progress Header */
+    .day-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .date-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-vellum);
+      color: var(--ink-pine);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-circle-btn:hover:not(:disabled) {
+      background: var(--bg-vellum-hover);
+      border-color: var(--border-strong);
+    }
+
+    .nav-circle-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .selected-date-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .selected-date-meta {
+      font-size: 0.82rem;
+      color: var(--ink-sage);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .today-pill-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .today-pill-btn:hover {
+      background: var(--accent-moss-soft);
+      color: var(--accent-moss);
+      border-color: var(--accent-moss);
+    }
+
+    .daily-summary-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-linen);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+    }
+
+    .progress-ring-wrap svg {
+      transform: rotate(-90deg);
+    }
+
+    .daily-summary-text {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-pine);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .daily-summary-sub {
+      font-size: 0.75rem;
+      color: var(--ink-sage);
+      font-weight: 400;
+    }
+
+    /* 14-Day Ribbon Strip */
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 5px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .day-chip {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .day-chip:hover {
+      background: var(--bg-linen);
+    }
+
+    .day-chip.is-selected {
+      background: var(--accent-moss);
+      color: #FAF8F5;
+      border-color: var(--accent-moss);
+    }
+
+    .day-chip-dow {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .day-chip.is-selected .day-chip-dow {
+      color: rgba(250, 248, 245, 0.82);
+    }
+
+    .day-chip-num {
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-chip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .day-chip-dot.has-partial {
+      background: var(--accent-honey);
+    }
+
+    .day-chip-dot.has-full {
+      background: var(--accent-moss);
+    }
+
+    .day-chip.is-selected .day-chip-dot {
+      background: #FAF8F5;
+    }
+
+    /* Section Header & Quick Add Habit Bar */
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: var(--ink-pine);
+    }
+
+    .add-toggle-btn {
+      border: 1px solid var(--accent-moss);
+      background: var(--accent-moss);
+      color: #FAF8F5;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .add-toggle-btn:hover {
+      background: var(--accent-moss-dark);
+    }
+
+    /* Add / Edit Habit Drawer with Custom Frequency Builder */
+    .add-habit-drawer {
+      background: var(--bg-linen);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .add-habit-drawer.open {
+      display: block;
+    }
+
+    .add-form-top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .icon-trigger-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-vellum);
+      color: var(--accent-moss);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-trigger-btn:hover {
+      border-color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+    }
+
+    .icon-trigger-btn .caret {
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+    }
+
+    .text-input {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-vellum);
+      font-size: 0.9rem;
+      color: var(--ink-pine);
+      width: 100%;
+    }
+
+    .text-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .save-habit-btn {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-input);
+      border: none;
+      background: var(--accent-moss);
+      color: #FAF8F5;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .save-habit-btn:hover {
+      background: var(--accent-moss-dark);
+    }
+
+    /* Custom Frequency Builder Bar */
+    .freq-builder-box {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .freq-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .freq-label-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-sage);
+    }
+
+    .freq-mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .freq-mode-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .freq-mode-pill:hover {
+      color: var(--ink-pine);
+      border-color: var(--border-strong);
+    }
+
+    .freq-mode-pill.active {
+      background: var(--accent-moss);
+      color: #FAF8F5;
+      border-color: var(--accent-moss);
+    }
+
+    .freq-sub-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .dow-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-sage);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .dow-toggle-btn:hover {
+      border-color: var(--accent-moss);
+      color: var(--ink-pine);
+    }
+
+    .dow-toggle-btn.active {
+      background: var(--accent-moss);
+      border-color: var(--accent-moss);
+      color: #FAF8F5;
+    }
+
+    .stepper-pill {
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-pine);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .stepper-pill.active {
+      background: var(--accent-moss-soft);
+      border-color: var(--accent-moss);
+      color: var(--accent-moss-dark);
+    }
+
+    /* Searchable 560+ Icon Picker Popover */
+    .icon-picker-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 41, 37, 0.34);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .icon-picker-modal.open {
+      display: flex;
+    }
+
+    .icon-picker-dialog {
+      width: 100%;
+      max-width: 590px;
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-popover);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 84vh;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .picker-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink-pine);
+    }
+
+    .picker-count-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .picker-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .picker-close-btn:hover {
+      color: var(--ink-pine);
+      border-color: var(--border-strong);
+    }
+
+    .picker-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .picker-search-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .picker-search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 0.9rem;
+    }
+
+    .picker-clear-search {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .picker-clear-search.visible {
+      display: block;
+    }
+
+    .picker-categories {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      color: var(--ink-pine);
+      border-color: var(--border-strong);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-moss);
+      color: #FAF8F5;
+      border-color: var(--accent-moss);
+    }
+
+    .icon-grid-scroll {
+      overflow-y: auto;
+      max-height: 360px;
+      padding-right: 4px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 7px;
+      align-content: start;
+    }
+
+    .icon-cell-btn {
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 9px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--ink-pine);
+      transition: all 0.12s ease;
+    }
+
+    .icon-cell-btn:hover {
+      border-color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+      color: var(--accent-moss-dark);
+      transform: translateY(-1px);
+    }
+
+    .icon-cell-btn.selected {
+      border-color: var(--accent-moss);
+      background: var(--accent-moss);
+      color: #FAF8F5;
+    }
+
+    .icon-cell-label {
+      font-size: 0.67rem;
+      font-weight: 500;
+      color: var(--ink-sage);
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .icon-cell-btn.selected .icon-cell-label {
+      color: rgba(250, 248, 245, 0.92);
+    }
+
+    .picker-empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--ink-sage);
+      font-size: 0.88rem;
+    }
+
+    /* Habit Checklist Rows */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-row-wrap {
+      border-radius: 13px;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .habit-row-wrap:hover {
+      border-color: var(--border-strong);
+    }
+
+    .habit-row-wrap.is-completed {
+      background: var(--accent-moss-soft);
+      border-color: rgba(59, 110, 82, 0.28);
+    }
+
+    .habit-row-wrap.is-rest-day:not(.is-completed) {
+      background: #FAF9F6;
+      border-style: dashed;
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 15px;
+    }
+
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Tactile Botanical Checkbox */
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1.8px solid var(--border-strong);
+      background: var(--bg-vellum);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: #FAF8F5;
+      transition: background-color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.2s ease,
+                  transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-btn:hover {
+      border-color: var(--accent-moss);
+    }
+
+    .habit-row-wrap.is-completed .check-btn {
+      background: var(--accent-moss);
+      border-color: var(--accent-moss);
+      transform: scale(1.04);
+    }
+
+    .check-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.25s ease-out;
+    }
+
+    .habit-row-wrap.is-completed .check-btn svg {
+      stroke-dashoffset: 0;
+    }
+
+    .habit-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-linen);
+      border: 1px solid transparent;
+      color: var(--accent-moss);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .habit-icon-box:hover {
+      border-color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+    }
+
+    .habit-row-wrap.is-completed .habit-icon-box {
+      background: rgba(59, 110, 82, 0.14);
+    }
+
+    .habit-info {
+      min-width: 0;
+    }
+
+    .habit-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink-pine);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s ease;
+    }
+
+    .habit-row-wrap.is-completed .habit-name {
+      color: var(--accent-moss-dark);
+      text-decoration: line-through;
+      text-decoration-color: rgba(45, 86, 64, 0.45);
+    }
+
+    .habit-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
+    .habit-freq-badge {
+      font-size: 0.74rem;
+      color: var(--ink-sage);
+      background: var(--bg-linen);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .habit-freq-badge:hover {
+      border-color: var(--accent-moss);
+      color: var(--accent-moss-dark);
+    }
+
+    .rest-tag {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .habit-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* 7-day rolling mini dots */
+    .mini-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--bg-pill);
+    }
+
+    .mini-dot.done {
+      background: var(--accent-moss);
+    }
+
+    .mini-dot.rest {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-honey-soft);
+      color: #8E5E21;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .streak-pill.zero {
+      background: var(--bg-linen);
+      color: var(--ink-muted);
+    }
+
+    .row-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: all 0.15s ease;
+    }
+
+    .row-action-btn:hover {
+      opacity: 1;
+      background: var(--bg-linen);
+      color: var(--ink-pine);
+    }
+
+    .row-action-btn.is-active {
+      opacity: 1;
+      background: var(--accent-moss-soft);
+      color: var(--accent-moss);
+    }
+
+    .row-action-btn.delete:hover {
+      background: var(--danger-soft);
+      color: var(--danger-rust);
+    }
+
+    /* Inline Expandable Habit Progress Area Chart Drawer */
+    .inline-chart-drawer {
+      background: var(--bg-vellum);
+      border-top: 1px solid var(--border-hairline);
+      padding: 12px 16px 14px;
+    }
+
+    .inline-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-chart-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-pine);
+    }
+
+    .inline-chart-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--ink-sage);
+    }
+
+    .inline-open-charts-link {
+      border: none;
+      background: transparent;
+      color: var(--accent-moss);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Inline Frequency Editor Drawer */
+    .inline-freq-editor {
+      background: var(--bg-linen);
+      border-top: 1px solid var(--border-hairline);
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      color: var(--ink-sage);
+    }
+
+    .empty-state p {
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    /* ENHANCED FIELD NOTES / REFLECTION SCRATCHPAD */
+    .reflection-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reflection-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reflection-status {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .past-notes-toggle {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .past-notes-toggle:hover,
+    .past-notes-toggle.active {
+      border-color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+      color: var(--accent-moss-dark);
+    }
+
+    /* Daily Mood Ribbon */
+    .mood-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-linen);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mood-bar-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-sage);
+    }
+
+    .mood-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mood-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-vellum);
+      color: var(--ink-sage);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .mood-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-pine);
+    }
+
+    .mood-pill.active {
+      background: var(--accent-honey-soft);
+      border-color: var(--accent-honey);
+      color: #7D5119;
+      font-weight: 600;
+    }
+
+    /* Guided Reflection Prompt Banner */
+    .prompt-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      background: var(--accent-moss-soft);
+      border: 1px solid rgba(59, 110, 82, 0.22);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-text-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--accent-moss-dark);
+      font-style: italic;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prompt-mini-btn {
+      border: 1px solid rgba(59, 110, 82, 0.3);
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--accent-moss-dark);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .prompt-mini-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--accent-moss);
+    }
+
+    /* Lined Paper Textarea */
+    .lined-textarea {
+      width: 100%;
+      min-height: 118px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      line-height: 28px;
+      color: var(--ink-pine);
+      resize: vertical;
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        #ECE7DD 28px
+      );
+      background-attachment: local;
+      transition: border-color 0.15s ease;
+    }
+
+    .lined-textarea:focus {
+      border-color: var(--accent-moss);
+    }
+
+    .lined-textarea::placeholder {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* Quick Snippet Toolbar & Word Counter */
+    .notes-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .snippet-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .snippet-chip {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-linen);
+      color: var(--ink-sage);
+      font-size: 0.73rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .snippet-chip:hover {
+      border-color: var(--accent-moss);
+      color: var(--accent-moss-dark);
+      background: var(--accent-moss-soft);
+    }
+
+    .word-count-label {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Past Entries Drawer */
+    .past-notes-drawer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .past-notes-drawer.open {
+      display: flex;
+    }
+
+    .past-note-item {
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      border-radius: 11px;
+      padding: 10px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .past-note-item:hover {
+      border-color: var(--accent-moss);
+      background: var(--bg-vellum-hover);
+    }
+
+    .past-note-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-moss);
+      margin-bottom: 3px;
+    }
+
+    .past-note-item-body {
+      font-size: 0.83rem;
+      color: var(--ink-pine);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* CHARTS TAB STYLES */
+    .charts-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .charts-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .range-pills {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .range-pill {
+      border: none;
+      background: transparent;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-sage);
+      cursor: pointer;
+    }
+
+    .range-pill.active {
+      background: var(--bg-vellum);
+      color: var(--ink-pine);
+      box-shadow: 0 1px 4px rgba(36, 41, 37, 0.08);
+    }
+
+    /* Metric Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-tile {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      color: var(--ink-sage);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--ink-pine);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 0.73rem;
+      color: var(--accent-moss);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    /* Chart Containers */
+    .chart-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chart-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+    }
+
+    .chart-card-sub {
+      font-size: 0.8rem;
+      color: var(--ink-sage);
+    }
+
+    .svg-chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink-pine);
+      color: #FAF8F5;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(36, 41, 37, 0.2);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Horizontal Habit Consistency Bars */
+    .consistency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .consistency-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .consistency-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+    }
+
+    .consistency-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink-pine);
+    }
+
+    .consistency-stat {
+      font-size: 0.8rem;
+      color: var(--ink-sage);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-linen);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--accent-moss);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.warm {
+      background: var(--accent-honey);
+    }
+
+    /* 28-Day Cozy Heatmap */
+    .heatmap-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--ink-sage);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(36, 41, 37, 0.06);
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .heatmap-dow-label {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding-bottom: 2px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1 / 0.82;
+      border-radius: 10px;
+      border: 1px solid rgba(36, 41, 37, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .heat-cell:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-pine);
+    }
+
+    .heat-lvl-0 { background: #EFECE6; color: var(--ink-muted); }
+    .heat-lvl-1 { background: #D7E5DC; color: var(--ink-pine); }
+    .heat-lvl-2 { background: #9FC4AE; color: var(--ink-pine); }
+    .heat-lvl-3 { background: #5E9878; color: #FAF8F5; }
+    .heat-lvl-4 { background: #3B6E52; color: #FAF8F5; }
+
+    /* Footer Utility Controls */
+    .journal-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--ink-sage);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-vellum);
+      color: var(--ink-sage);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-pine);
+      background: var(--bg-vellum-hover);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-pine);
+      color: #FAF8F5;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      box-shadow: 0 8px 24px rgba(36, 41, 37, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      border: none;
+      background: rgba(250, 248, 245, 0.18);
+      color: #FAF8F5;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .day-strip {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .add-form-top {
+        grid-template-columns: 1fr auto;
+      }
+      .add-form-top .text-input {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .mini-dots {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & 2-Tab Navigation -->
+    <header class="journal-header">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Sunlit Linen</h1>
+          <p class="brand-subtitle">Quiet daily rituals & gentle consistency</p>
+        </div>
+      </div>
+
+      <nav class="tab-switcher" role="tablist" aria-label="Journal Views">
+        <button
+          id="tab-btn-habits"
+          class="tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-habits"
+          data-tab="habits"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          Habits
+        </button>
+        <button
+          id="tab-btn-charts"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-charts"
+          data-tab="charts"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+          Charts
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: HABITS -->
+    <main id="panel-habits" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-habits">
+      <!-- Date Navigator & Daily Progress -->
+      <section class="paper-card" aria-label="Date navigation and daily completion">
+        <div class="day-control-bar">
+          <div class="date-heading-group">
+            <button id="prev-day-btn" class="nav-circle-btn" title="Previous day" aria-label="Previous day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <h2 id="selected-date-heading" class="selected-date-title">Today</h2>
+              <div class="selected-date-meta">
+                <span id="selected-date-sub">Friday, Oct 24</span>
+                <button id="jump-today-btn" class="today-pill-btn" style="display:none;">Back to today</button>
+              </div>
+            </div>
+            <button id="next-day-btn" class="nav-circle-btn" title="Next day" aria-label="Next day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="daily-summary-badge">
+            <div class="progress-ring-wrap">
+              <svg width="30" height="30" viewBox="0 0 30 30">
+                <circle cx="15" cy="15" r="12" fill="none" stroke="#DED9CF" stroke-width="3" />
+                <circle id="progress-ring-circle" cx="15" cy="15" r="12" fill="none" stroke="#3B6E52" stroke-width="3" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="75.4" />
+              </svg>
+            </div>
+            <div>
+              <div id="daily-count-label" class="daily-summary-text">0 of 0 completed</div>
+              <div id="daily-encouragement" class="daily-summary-sub">Take it one small step at a time</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="day-strip" class="day-strip" role="group" aria-label="Recent 14 days"></div>
+      </section>
+
+      <!-- Habits Checklist Card -->
+      <section class="paper-card" aria-label="Daily habits checklist">
+        <div class="section-row">
+          <h3 class="section-heading">Daily Rituals</h3>
+          <button id="toggle-add-drawer-btn" class="add-toggle-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            New habit
+          </button>
+        </div>
+
+        <!-- Inline Quick Add Form with Custom Frequency Builder -->
+        <div id="add-habit-drawer" class="add-habit-drawer">
+          <form id="add-habit-form">
+            <div class="add-form-top">
+              <button type="button" id="open-icon-picker-btn" class="icon-trigger-btn" title="Choose from 560+ icons">
+                <span id="selected-icon-preview"></span>
+                <span id="selected-icon-name">Sprout</span>
+                <span class="caret">▾</span>
+              </button>
+              <input
+                id="new-habit-name"
+                class="text-input"
+                type="text"
+                maxlength="48"
+                placeholder="e.g., Steep chamomile tea before bed..."
+                required
+              />
+              <button type="submit" class="save-habit-btn">Add Habit</button>
+            </div>
+
+            <div class="freq-builder-box" id="new-freq-builder">
+              <div class="freq-mode-row">
+                <span class="freq-label-hint">Schedule: <strong id="new-freq-summary" style="color:var(--ink-pine);">Every day</strong></span>
+                <div class="freq-mode-pills" role="group" aria-label="Frequency type">
+                  <button type="button" class="freq-mode-pill active" data-mode="daily">Every day</button>
+                  <button type="button" class="freq-mode-pill" data-mode="days">Specific days</button>
+                  <button type="button" class="freq-mode-pill" data-mode="weekly">Times / week</button>
+                  <button type="button" class="freq-mode-pill" data-mode="interval">Every N days</button>
+                </div>
+              </div>
+              <div id="new-freq-sub-controls" class="freq-sub-controls" style="display:none;"></div>
+            </div>
+          </form>
+        </div>
+
+        <div id="habit-list" class="habit-list"></div>
+      </section>
+
+      <!-- Enhanced Daily Reflection Scratchpad -->
+      <section class="paper-card" aria-label="Daily reflection note">
+        <div class="reflection-card-header">
+          <h3 class="section-heading">Field Notes</h3>
+          <div class="reflection-header-right">
+            <span id="note-save-status" class="reflection-status">Saved locally</span>
+            <button id="toggle-past-notes-btn" class="past-notes-toggle" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              <span id="past-notes-btn-label">Past entries</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Mood Selector -->
+        <div class="mood-bar" role="group" aria-label="Daily mood check-in">
+          <span class="mood-bar-label">Today's feeling:</span>
+          <div id="mood-pills-row" class="mood-pills"></div>
+        </div>
+
+        <!-- Guided Reflection Prompt Banner -->
+        <div class="prompt-banner">
+          <div class="prompt-text-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span id="reflection-prompt-text">What brought a small pocket of calm to your day?</span>
+          </div>
+          <div class="prompt-actions">
+            <button id="shuffle-prompt-btn" class="prompt-mini-btn" type="button" title="Next reflection prompt">↻ New prompt</button>
+            <button id="insert-prompt-btn" class="prompt-mini-btn" type="button">+ Use prompt</button>
+          </div>
+        </div>
+
+        <textarea
+          id="daily-note-input"
+          class="lined-textarea"
+          placeholder="Jot down a small gratitude, how today felt, or what helped you stay steady..."
+        ></textarea>
+
+        <div class="notes-footer-bar">
+          <div class="snippet-chips" aria-label="Quick journal starters">
+            <button type="button" class="snippet-chip" data-snippet="Grateful for: ">+ Grateful for</button>
+            <button type="button" class="snippet-chip" data-snippet="Small win: ">+ Small win</button>
+            <button type="button" class="snippet-chip" data-snippet="Tomorrow's gentle focus: ">+ Tomorrow's focus</button>
+          </div>
+          <span id="note-word-count" class="word-count-label">0 words</span>
+        </div>
+
+        <div id="past-notes-drawer" class="past-notes-drawer" aria-label="Recent journal entries"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: CHARTS -->
+    <section id="panel-charts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-charts">
+      <div class="charts-header-bar">
+        <div>
+          <h2 class="charts-title">Rhythm & Trends</h2>
+          <p class="brand-subtitle">Visualizing your steadiness over time</p>
+        </div>
+        <div class="range-pills" role="group" aria-label="Chart date range">
+          <button class="range-pill" data-range="7">7 Days</button>
+          <button class="range-pill active" data-range="14">14 Days</button>
+          <button class="range-pill" data-range="28">28 Days</button>
+        </div>
+      </div>
+
+      <!-- Summary Metrics Strip -->
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">Completion Rate</div>
+          <div id="metric-rate" class="metric-value">0%</div>
+          <div id="metric-rate-sub" class="metric-sub">Last 14 days</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Current Streak</div>
+          <div id="metric-current-streak" class="metric-value">0d</div>
+          <div class="metric-sub">Active daily rhythm</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Best Streak</div>
+          <div id="metric-best-streak" class="metric-value">0d</div>
+          <div class="metric-sub">All-time high</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Total Check-ins</div>
+          <div id="metric-total-checkins" class="metric-value">0</div>
+          <div class="metric-sub">Completed rituals</div>
+        </div>
+      </div>
+
+      <!-- Chart 1: Overall Daily Rhythm Area Chart -->
+      <article class="paper-card">
+        <div class="chart-card-head">
+          <h3 class="chart-card-title">Daily Rhythm</h3>
+          <span id="area-chart-subtitle" class="chart-card-sub">Percentage of all scheduled rituals completed each day</span>
+        </div>
+        <div class="svg-chart-wrap" id="area-chart-container">
+          <div id="area-tooltip" class="chart-tooltip"></div>
+          <svg id="area-chart-svg" width="100%" height="205" viewBox="0 0 680 205" preserveAspectRatio="none" role="img" aria-label="Overall daily habit completion area chart"></svg>
+        </div>
+      </article>
+
+      <!-- Chart 2: Habit Consistency Breakdown -->
+      <article class="paper-card">
+        <div class="chart-card-head">
+          <h3 class="chart-card-title">Habit Consistency</h3>
+          <span id="bar-chart-subtitle" class="chart-card-sub">Target adherence over the last 14 days</span>
+        </div>
+        <div id="consistency-list" class="consistency-list"></div>
+      </article>
+
+      <!-- Chart 3: 28-Day Cozy Heatmap -->
+      <article class="paper-card">
+        <div class="chart-card-head">
+          <h3 class="chart-card-title">28-Day Patchwork</h3>
+          <div class="heatmap-legend" aria-hidden="true">
+            <span>Rest</span>
+            <span class="legend-swatch heat-lvl-0"></span>
+            <span class="legend-swatch heat-lvl-1"></span>
+            <span class="legend-swatch heat-lvl-2"></span>
+            <span class="legend-swatch heat-lvl-3"></span>
+            <span class="legend-swatch heat-lvl-4"></span>
+            <span>Full</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="heatmap-grid"></div>
+      </article>
+    </section>
+
+    <!-- Footer Utilities -->
+    <footer class="journal-footer">
+      <span id="footer-icon-count">Stored privately in your browser · 560+ icons</span>
+      <div class="footer-actions">
+        <button id="sound-toggle-btn" class="ghost-btn" type="button">Sound: On</button>
+        <button id="export-json-btn" class="ghost-btn" type="button">Export JSON</button>
+        <button id="import-json-btn" class="ghost-btn" type="button">Import JSON</button>
+        <button id="reset-sample-btn" class="ghost-btn" type="button">Reset sample</button>
+        <input id="import-file-input" type="file" accept="application/json" style="display:none;" />
+      </div>
+    </footer>
+  </div>
+
+  <!-- 560+ Searchable Icon Picker Modal -->
+  <div id="icon-picker-modal" class="icon-picker-modal" role="dialog" aria-modal="true" aria-labelledby="icon-picker-title">
+    <div class="icon-picker-dialog">
+      <div class="picker-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h3 id="icon-picker-title" class="picker-title">Choose a Ritual Icon</h3>
+          <span id="picker-total-badge" class="picker-count-badge">560+ icons</span>
+        </div>
+        <button id="close-icon-picker-btn" class="picker-close-btn" type="button" aria-label="Close icon picker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="picker-search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="icon-search-input" class="picker-search-input" type="text" placeholder="Search 560+ icons (e.g., fajr, quran, tea, plant, book, run, moon)..." />
+        <button id="clear-icon-search-btn" class="picker-clear-search" type="button" aria-label="Clear search">✕</button>
+      </div>
+
+      <div id="picker-categories" class="picker-categories"></div>
+
+      <div id="icon-grid-scroll" class="icon-grid-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="toast-undo-btn" class="toast-undo-btn" style="display:none;">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'sunlit_linen_habit_journal_v3';
+
+      // Palette for individual inline habit progress area charts
+      const HABIT_CHART_COLORS = [
+        '#3B6E52', // Moss Green
+        '#C48A3F', // Honey Amber
+        '#4C7B8B', // Slate Teal
+        '#8F5D46', // Warm Terracotta
+        '#6A7B53', // Olive Sage
+        '#7C668C', // Dusty Plum
+        '#B36B5E', // Clay Rose
+        '#4B6E68'  // Deep Eucalyptus
+      ];
+
+      // Guided reflection prompts & daily mood tokens
+      const REFLECTION_PROMPTS = [
+        'What brought a small pocket of calm to your day?',
+        'Which daily ritual felt easiest or most nourishing today?',
+        'What is one thing you can let go of before tonight?',
+        'Write down three ordinary moments worth remembering.',
+        'How did you care for your energy or attention today?',
+        'What are you looking forward to tomorrow morning?',
+        'Describe a moment today when you felt present and unhurried.'
+      ];
+
+      const MOOD_OPTIONS = [
+        { id: 'calm', label: 'Calm', icon: 'leaf' },
+        { id: 'cozy', label: 'Cozy', icon: 'mug' },
+        { id: 'energized', label: 'Energized', icon: 'sun' },
+        { id: 'reflective', label: 'Reflective', icon: 'moon' },
+        { id: 'low', label: 'Low-battery', icon: 'cloud' }
+      ];
+
+      // ---------------------------------------------------------
+      // 1. EXPANDED 560+ COZY BOTANICAL, SPIRITUAL & LIFESTYLE ICONS
+      // ---------------------------------------------------------
+      const SVG_TEMPLATES = {
+        sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        tree: '<path d="M12 3 4 14h5l-3 6h12l-3-6h5Z"/><path d="M12 20v2"/>',
+        flower: '<circle cx="12" cy="12" r="3"/><path d="M12 2a3 3 0 0 0-3 3c0 1.4 1 2.5 3 4 2-1.5 3-2.6 3-4a3 3 0 0 0-3-3Z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-3-4-2 1.5-3 2.6-3 4a3 3 0 0 0 3 3Z"/><path d="M2 12a3 3 0 0 0 3 3c1.4 0 2.5-1 4-3-1.5-2-2.6-3-4-3a3 3 0 0 0-3 3Z"/><path d="M22 12a3 3 0 0 0-3-3c-1.4 0-2.5 1-4 3 1.5 2 2.6 3 4 3a3 3 0 0 0 3-3Z"/>',
+        pot: '<path d="M6 12h12l-1.5 8h-9Z"/><path d="M5 9h14v3H5z"/><path d="M12 9V4"/><path d="M12 6c2-2 4-2 5 0"/>',
+        mug: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>',
+        drop: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+        glass: '<path d="M6 3h12l-1.5 17a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8Z"/><path d="M6.5 9h11"/>',
+        apple: '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+        bowl: '<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 20h8"/><path d="M9 7c0-1 1-2 1-3"/><path d="M14 7c0-1 1-2 1-3"/>',
+        book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+        openbook: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        pen: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+        journal: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 2v20"/><path d="M13 7h3"/><path d="M13 11h3"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+        sparkle: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+        heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+        walk: '<circle cx="13" cy="4" r="2"/><path d="m7 21 3-4"/><path d="m16 21-2-4-3-3 1-6"/><path d="m6 12 2-3 4-1 3 3 3 1"/>',
+        lotus: '<path d="M12 20c4.5 0 8-3 8-7-2.5 0-5 1.5-8 4-3-2.5-5.5-4-8-4 0 4 3.5 7 8 7Z"/><path d="M12 17c2.5-3 3-6.5 0-11-3 4.5-2.5 8 0 11Z"/><path d="M6.5 14C5 11 5.5 8 8 6c1 2.5 1.5 5 1 7"/>',
+        dumbbell: '<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>',
+        bike: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>',
+        music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+        palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+        camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+        home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+        candle: '<path d="M9 12h6v9H9z"/><path d="M12 3c1.5 2 2 3.5 0 5-2-1.5-1.5-3 0-5Z"/><path d="M7 21h10"/>',
+        bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        timer: '<line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+        mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+        paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+        cat: '<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>',
+        bird: '<path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/>',
+        fish: '<path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>',
+        laptop: '<rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>',
+        mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+        phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>',
+        pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+        smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+        feather: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+        flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+        umbrella: '<path d="M22 12a10.06 10.06 1 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+        scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>',
+        mosque: '<path d="M3 21h18"/><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M12 4V2"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/><path d="M3 10v11"/><path d="M21 10v11"/>',
+        crescentStar: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M18 4v3"/><path d="M16.5 5.5h3"/>',
+        fanoos: '<path d="M9 6h6l2 5-2 7H9l-2-7Z"/><path d="M10 6V4a2 2 0 0 1 4 0v2"/><path d="M8 18h8"/><path d="M7 21h10"/><circle cx="12" cy="12" r="1.5"/>',
+        tasbih: '<circle cx="12" cy="10" r="6"/><circle cx="12" cy="4" r="1" fill="currentColor"/><circle cx="17.2" cy="7" r="1" fill="currentColor"/><circle cx="17.2" cy="13" r="1" fill="currentColor"/><circle cx="6.8" cy="7" r="1" fill="currentColor"/><circle cx="6.8" cy="13" r="1" fill="currentColor"/><path d="M12 16v5"/><path d="M10.5 21h3"/>',
+        quran: '<path d="M4 18 12 14l8 4"/><path d="M4 18V6l8 4 8-4v12"/><path d="M12 10v11"/><path d="M7 21l5-3 5 3"/>',
+        kaaba: '<rect x="5" y="5" width="14" height="15" rx="1"/><path d="M5 9h14"/><path d="M10 14h2v6h-2z"/>',
+        arch: '<path d="M4 21V11c0-4.5 8-8 8-8s8 3.5 8 8v10"/><path d="M8 21v-8c0-2.5 4-4.5 4-4.5s4 2 4 4.5v8"/>',
+        rubElHizb: '<rect x="5.5" y="5.5" width="13" height="13" rx="1"/><rect x="5.5" y="5.5" width="13" height="13" rx="1" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2"/>',
+        rug: '<rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 21V11c0-2 3-3.5 3-3.5s3 1.5 3 3.5v10"/><path d="M8 2v1"/><path d="M12 2v1"/><path d="M16 2v1"/><path d="M8 21v1"/><path d="M12 21v1"/><path d="M16 21v1"/>',
+        dates: '<ellipse cx="9" cy="13" rx="3" ry="5" transform="rotate(-20 9 13)"/><ellipse cx="15" cy="12" rx="3" ry="5" transform="rotate(20 15 12)"/><path d="M12 5c0 2-1 3-2 4"/>'
+      };
+
+      const RAW_ICON_CATALOG = [
+        // --- ISLAMIC & SPIRITUAL ---
+        ['fajr-prayer', 'Fajr Prayer', 'Islamic & Spiritual', 'dawn salah namaz morning prayer', SVG_TEMPLATES.mosque],
+        ['dhuhr-prayer', 'Dhuhr Prayer', 'Islamic & Spiritual', 'noon salah namaz midday prayer', SVG_TEMPLATES.sun],
+        ['asr-prayer', 'Asr Prayer', 'Islamic & Spiritual', 'afternoon salah namaz prayer', SVG_TEMPLATES.arch],
+        ['maghrib-prayer', 'Maghrib Prayer', 'Islamic & Spiritual', 'sunset salah namaz evening prayer', SVG_TEMPLATES.crescentStar],
+        ['isha-prayer', 'Isha Prayer', 'Islamic & Spiritual', 'night salah namaz prayer', SVG_TEMPLATES.moon],
+        ['tahajjud', 'Tahajjud Night Prayer', 'Islamic & Spiritual', 'qiyam night vigil salah', SVG_TEMPLATES.fanoos],
+        ['duha-prayer', 'Salat al-Duha', 'Islamic & Spiritual', 'forenoon sunnah prayer', SVG_TEMPLATES.sun],
+        ['witr-prayer', 'Witr Prayer', 'Islamic & Spiritual', 'night sunnah salah', SVG_TEMPLATES.crescentStar],
+        ['jummah', 'Jummah Friday Prayer', 'Islamic & Spiritual', 'friday mosque khutbah', SVG_TEMPLATES.mosque],
+        ['quran-recitation', 'Quran Recitation', 'Islamic & Spiritual', 'tilawah mushaf read juz hizb', SVG_TEMPLATES.quran],
+        ['quran-memorize', 'Hifz Memorization', 'Islamic & Spiritual', 'memorize surah ayah verse', SVG_TEMPLATES.rubElHizb],
+        ['tafseer-study', 'Tafseer & Reflection', 'Islamic & Spiritual', 'tadabbur meaning study quran', SVG_TEMPLATES.openbook],
+        ['surah-kahf', 'Friday Surah Al-Kahf', 'Islamic & Spiritual', 'jummah friday light surah', SVG_TEMPLATES.quran],
+        ['surah-mulk', 'Nightly Surah Al-Mulk', 'Islamic & Spiritual', 'before sleep protection', SVG_TEMPLATES.crescentStar],
+        ['morning-adhkar', 'Morning Adhkar', 'Islamic & Spiritual', 'remembrance dhikr dawn protection', SVG_TEMPLATES.tasbih],
+        ['evening-adhkar', 'Evening Adhkar', 'Islamic & Spiritual', 'remembrance dhikr dusk', SVG_TEMPLATES.tasbih],
+        ['istighfar', 'Daily Istighfar', 'Islamic & Spiritual', 'astaghfirullah forgiveness tasbih', SVG_TEMPLATES.tasbih],
+        ['salawat', 'Salawat on the Prophet', 'Islamic & Spiritual', 'durood blessings peace', SVG_TEMPLATES.rubElHizb],
+        ['dua-list', 'Heartfelt Dua', 'Islamic & Spiritual', 'supplication prayer hands', SVG_TEMPLATES.arch],
+        ['sunnah-fasting', 'Mon / Thu Sunnah Fast', 'Islamic & Spiritual', 'sawm fasting white days', SVG_TEMPLATES.dates],
+        ['suhoor-meal', 'Blessed Suhoor', 'Islamic & Spiritual', 'pre-dawn fast meal water', SVG_TEMPLATES.bowl],
+        ['iftar-dates', 'Break Fast with Dates', 'Islamic & Spiritual', 'iftar ramadan sunset dates', SVG_TEMPLATES.dates],
+        ['sadaqah', 'Daily Sadaqah', 'Islamic & Spiritual', 'charity giving generosity zakat', SVG_TEMPLATES.coins],
+        ['prayer-rug', 'Tidy Prayer Corner', 'Islamic & Spiritual', 'sajjadah musalla clean space', SVG_TEMPLATES.rug],
+        ['miswak', 'Sunnah Miswak', 'Islamic & Spiritual', 'siwak oral care sunnah', SVG_TEMPLATES.sprout],
+        ['wudu-mindful', 'Mindful Wudu', 'Islamic & Spiritual', 'ablution water purity', SVG_TEMPLATES.drop],
+        ['ramadan-lantern', 'Ramadan Fanoos', 'Islamic & Spiritual', 'lantern crescent blessed month', SVG_TEMPLATES.fanoos],
+        ['umrah-kaaba', 'Qibla & Sanctuary', 'Islamic & Spiritual', 'kaaba makkah hajj umrah', SVG_TEMPLATES.kaaba],
+        ['hadith-study', 'Read Daily Hadith', 'Islamic & Spiritual', 'sunnah prophetic wisdom', SVG_TEMPLATES.book],
+        ['silat-rahim', 'Kinship & Family Ties', 'Islamic & Spiritual', 'visit call parents family', SVG_TEMPLATES.heart],
+
+        // --- NATURE & COZY ---
+        ['sprout', 'Sprout', 'Nature & Cozy', 'plant grow garden seed morning', SVG_TEMPLATES.sprout],
+        ['leaf', 'Botanical Leaf', 'Nature & Cozy', 'nature forest green plant', SVG_TEMPLATES.leaf],
+        ['fern', 'Forest Fern', 'Nature & Cozy', 'woods foliage plant', SVG_TEMPLATES.leaf],
+        ['monstera', 'Monstera', 'Nature & Cozy', 'houseplant indoor plant', SVG_TEMPLATES.leaf],
+        ['herb', 'Kitchen Herb', 'Nature & Cozy', 'basil mint rosemary', SVG_TEMPLATES.sprout],
+        ['seedling', 'Seedling', 'Nature & Cozy', 'new habit start grow', SVG_TEMPLATES.sprout],
+        ['sapling', 'Sapling', 'Nature & Cozy', 'tree woods grow', SVG_TEMPLATES.tree],
+        ['pine-tree', 'Pine Tree', 'Nature & Cozy', 'forest evergreen woods', SVG_TEMPLATES.tree],
+        ['oak-tree', 'Oak Tree', 'Nature & Cozy', 'nature shade park', SVG_TEMPLATES.tree],
+        ['cedar', 'Cedar Woods', 'Nature & Cozy', 'forest nature walk', SVG_TEMPLATES.tree],
+        ['wildflower', 'Wildflower', 'Nature & Cozy', 'bloom garden petal', SVG_TEMPLATES.flower],
+        ['daisy', 'Meadow Daisy', 'Nature & Cozy', 'flower spring sunny', SVG_TEMPLATES.flower],
+        ['lavender', 'Lavender', 'Nature & Cozy', 'calm scent sleep herb', SVG_TEMPLATES.flower],
+        ['chamomile', 'Chamomile', 'Nature & Cozy', 'tea flower calm evening', SVG_TEMPLATES.flower],
+        ['sunflower', 'Sunflower', 'Nature & Cozy', 'summer bright bloom', SVG_TEMPLATES.flower],
+        ['rose', 'Garden Rose', 'Nature & Cozy', 'flower care beauty', SVG_TEMPLATES.flower],
+        ['tulip', 'Spring Tulip', 'Nature & Cozy', 'flower bloom', SVG_TEMPLATES.flower],
+        ['blossom', 'Cherry Blossom', 'Nature & Cozy', 'spring sakura flower', SVG_TEMPLATES.flower],
+        ['potted-plant', 'Water Plants', 'Nature & Cozy', 'houseplant care pot', SVG_TEMPLATES.pot],
+        ['terrarium', 'Terrarium', 'Nature & Cozy', 'glass garden moss', SVG_TEMPLATES.pot],
+        ['bonsai', 'Bonsai', 'Nature & Cozy', 'patience prune tree', SVG_TEMPLATES.pot],
+        ['succulent', 'Succulent', 'Nature & Cozy', 'cactus desk plant', SVG_TEMPLATES.pot],
+        ['cactus', 'Desert Cactus', 'Nature & Cozy', 'plant resilient', SVG_TEMPLATES.pot],
+        ['clover', 'Four-Leaf Clover', 'Nature & Cozy', 'luck green meadow', SVG_TEMPLATES.flower],
+        ['moss', 'Forest Moss', 'Nature & Cozy', 'earth soft green', SVG_TEMPLATES.sprout],
+        ['acorn', 'Autumn Acorn', 'Nature & Cozy', 'fall oak seed', SVG_TEMPLATES.sprout],
+        ['pinecone', 'Pinecone', 'Nature & Cozy', 'autumn woods cozy', SVG_TEMPLATES.tree],
+        ['mountain', 'Mountain Trail', 'Nature & Cozy', 'hike climb outdoors', SVG_TEMPLATES.mountain],
+        ['hillside', 'Rolling Hills', 'Nature & Cozy', 'walk nature view', SVG_TEMPLATES.mountain],
+        ['valley', 'Quiet Valley', 'Nature & Cozy', 'retreat nature peace', SVG_TEMPLATES.mountain],
+        ['sunrise', 'Morning Sunrise', 'Nature & Cozy', 'wake early dawn light', SVG_TEMPLATES.sun],
+        ['sunbeam', 'Sunbeam', 'Nature & Cozy', 'daylight vitamin d', SVG_TEMPLATES.sun],
+        ['sunset', 'Golden Sunset', 'Nature & Cozy', 'dusk evening unwind', SVG_TEMPLATES.sun],
+        ['crescent-moon', 'Crescent Moon', 'Nature & Cozy', 'night sleep lunar', SVG_TEMPLATES.moon],
+        ['full-moon', 'Night Sky', 'Nature & Cozy', 'evening rest', SVG_TEMPLATES.moon],
+        ['starlight', 'Starlight', 'Nature & Cozy', 'wish night quiet', SVG_TEMPLATES.star],
+        ['sparkle', 'Cozy Sparkle', 'Nature & Cozy', 'magic joy shine', SVG_TEMPLATES.sparkle],
+        ['feather', 'Soft Feather', 'Nature & Cozy', 'light gentle write', SVG_TEMPLATES.feather],
+        ['campfire', 'Hearth Fire', 'Nature & Cozy', 'warmth cozy cabin', SVG_TEMPLATES.flame],
+        ['candlelight', 'Beeswax Candle', 'Nature & Cozy', 'cozy evening hygge', SVG_TEMPLATES.candle],
+        ['lantern', 'Porch Lantern', 'Nature & Cozy', 'warm light evening', SVG_TEMPLATES.candle],
+        ['incense', 'Sandalwood Incense', 'Nature & Cozy', 'aroma calm ritual', SVG_TEMPLATES.candle],
+        ['raindrop', 'Morning Dew', 'Nature & Cozy', 'fresh water pure', SVG_TEMPLATES.drop],
+        ['spring-water', 'Stream Water', 'Nature & Cozy', 'flow river nature', SVG_TEMPLATES.drop],
+        ['compass', 'Outdoor Compass', 'Nature & Cozy', 'explore direction walk', SVG_TEMPLATES.compass],
+        ['garden-bed', 'Garden Bed', 'Nature & Cozy', 'soil grow backyard', SVG_TEMPLATES.sprout],
+        ['bouquet', 'Fresh Bouquet', 'Nature & Cozy', 'flowers home table', SVG_TEMPLATES.flower],
+        ['ivy', 'Climbing Ivy', 'Nature & Cozy', 'vine green wall', SVG_TEMPLATES.leaf],
+        ['bamboo', 'Lucky Bamboo', 'Nature & Cozy', 'zen green stalk', SVG_TEMPLATES.sprout],
+        ['willow', 'Weeping Willow', 'Nature & Cozy', 'calm river tree', SVG_TEMPLATES.tree],
+        ['birch', 'Silver Birch', 'Nature & Cozy', 'forest woods', SVG_TEMPLATES.tree],
+        ['maple', 'Maple Leaf', 'Nature & Cozy', 'autumn red leaf', SVG_TEMPLATES.leaf],
+        ['chestnut', 'Chestnut', 'Nature & Cozy', 'cozy autumn roast', SVG_TEMPLATES.sprout],
+        ['pebble', 'River Pebble', 'Nature & Cozy', 'zen smooth stone', SVG_TEMPLATES.mountain],
+        ['meadow', 'Wild Meadow', 'Nature & Cozy', 'grass open air', SVG_TEMPLATES.sprout],
+        ['orchard', 'Apple Orchard', 'Nature & Cozy', 'harvest trees', SVG_TEMPLATES.apple],
+        ['greenhouse', 'Greenhouse', 'Nature & Cozy', 'glass plants warm', SVG_TEMPLATES.home],
+        ['botany', 'Botany Study', 'Nature & Cozy', 'press flowers leaf', SVG_TEMPLATES.leaf],
+        ['hygge', 'Hygge Moment', 'Nature & Cozy', 'cozy comfort warm', SVG_TEMPLATES.candle],
+        ['solstice', 'Solstice Sun', 'Nature & Cozy', 'season light', SVG_TEMPLATES.sun],
+        ['equinox', 'Equinox Balance', 'Nature & Cozy', 'harmony day night', SVG_TEMPLATES.compass],
+        ['stargaze', 'Stargazing', 'Nature & Cozy', 'night sky constellation', SVG_TEMPLATES.sparkle],
+        ['dewdrop', 'Leaf Dew', 'Nature & Cozy', 'morning fresh', SVG_TEMPLATES.drop],
+        ['moss-stone', 'Garden Stone', 'Nature & Cozy', 'path step', SVG_TEMPLATES.mountain],
+        ['woodland', 'Woodland Walk', 'Nature & Cozy', 'forest trail', SVG_TEMPLATES.tree],
+        ['flora', 'Local Flora', 'Nature & Cozy', 'plants nature', SVG_TEMPLATES.flower],
+        ['petal', 'Fallen Petal', 'Nature & Cozy', 'gentle soft', SVG_TEMPLATES.flower],
+        ['harvest', 'Autumn Harvest', 'Nature & Cozy', 'gather bounty', SVG_TEMPLATES.sprout],
+        ['evergreen', 'Evergreen', 'Nature & Cozy', 'steady year round', SVG_TEMPLATES.tree],
+        ['olive-branch', 'Olive Branch', 'Nature & Cozy', 'peace calm', SVG_TEMPLATES.leaf],
+
+        // --- WELLNESS & BODY ---
+        ['water-glass', 'Drink Water', 'Wellness & Body', 'hydrate glass cup', SVG_TEMPLATES.glass],
+        ['hydration', 'Hydration', 'Wellness & Body', 'water drop drink', SVG_TEMPLATES.drop],
+        ['electrolytes', 'Electrolytes', 'Wellness & Body', 'minerals water', SVG_TEMPLATES.glass],
+        ['walk', 'Outdoor Walk', 'Wellness & Body', 'steps stroll outside', SVG_TEMPLATES.walk],
+        ['morning-stroll', 'Morning Stroll', 'Wellness & Body', 'sunlight walk', SVG_TEMPLATES.walk],
+        ['evening-walk', 'Evening Walk', 'Wellness & Body', 'digest sunset walk', SVG_TEMPLATES.walk],
+        ['hike', 'Nature Hike', 'Wellness & Body', 'trail mountain', SVG_TEMPLATES.mountain],
+        ['run', 'Easy Jog', 'Wellness & Body', 'cardio run pace', SVG_TEMPLATES.walk],
+        ['stretch', 'Morning Stretch', 'Wellness & Body', 'mobility flexibility', SVG_TEMPLATES.lotus],
+        ['yoga', 'Yoga Flow', 'Wellness & Body', 'mat pose breath', SVG_TEMPLATES.lotus],
+        ['meditate', 'Meditation', 'Wellness & Body', 'mindfulness stillness', SVG_TEMPLATES.lotus],
+        ['breathwork', 'Deep Breathing', 'Wellness & Body', 'inhale exhale calm', SVG_TEMPLATES.cloud],
+        ['pilates', 'Pilates Core', 'Wellness & Body', 'mat strength balance', SVG_TEMPLATES.lotus],
+        ['strength', 'Strength Training', 'Wellness & Body', 'weights lift workout', SVG_TEMPLATES.dumbbell],
+        ['kettlebell', 'Kettlebell', 'Wellness & Body', 'swing workout', SVG_TEMPLATES.dumbbell],
+        ['cycling', 'Cycling', 'Wellness & Body', 'bike ride pedal', SVG_TEMPLATES.bike],
+        ['swim', 'Swimming', 'Wellness & Body', 'pool water laps', SVG_TEMPLATES.drop],
+        ['sleep', 'Restful Sleep', 'Wellness & Body', 'bedtime 8 hours rest', SVG_TEMPLATES.bed],
+        ['power-nap', 'Afternoon Nap', 'Wellness & Body', 'rest recharge', SVG_TEMPLATES.moon],
+        ['bedtime', 'Lights Out', 'Wellness & Body', 'wind down night', SVG_TEMPLATES.moon],
+        ['vitamins', 'Daily Vitamins', 'Wellness & Body', 'supplement pill health', SVG_TEMPLATES.pill],
+        ['omega3', 'Supplements', 'Wellness & Body', 'capsule wellness', SVG_TEMPLATES.pill],
+        ['sunlight', 'Morning Sunlight', 'Wellness & Body', 'circadian outdoors', SVG_TEMPLATES.sun],
+        ['posture', 'Posture Check', 'Wellness & Body', 'spine sit tall', SVG_TEMPLATES.walk],
+        ['skincare', 'Skincare Routine', 'Wellness & Body', 'wash moisturize glow', SVG_TEMPLATES.sparkle],
+        ['sunscreen', 'Apply SPF', 'Wellness & Body', 'sun protection skin', SVG_TEMPLATES.sun],
+        ['floss', 'Dental Floss', 'Wellness & Body', 'teeth hygiene smile', SVG_TEMPLATES.smile],
+        ['brush-teeth', 'Brush Teeth', 'Wellness & Body', 'morning night clean', SVG_TEMPLATES.smile],
+        ['cold-shower', 'Cold Rinse', 'Wellness & Body', 'invigorate water', SVG_TEMPLATES.drop],
+        ['warm-bath', 'Warm Bath', 'Wellness & Body', 'soak relax evening', SVG_TEMPLATES.candle],
+        ['massage', 'Self Massage', 'Wellness & Body', 'release tension', SVG_TEMPLATES.heart],
+        ['foam-roll', 'Foam Rolling', 'Wellness & Body', 'recovery muscles', SVG_TEMPLATES.dumbbell],
+        ['heart-rate', 'Cardio Health', 'Wellness & Body', 'pulse heart', SVG_TEMPLATES.heart],
+        ['self-care', 'Self-Care Ritual', 'Wellness & Body', 'love kindness', SVG_TEMPLATES.heart],
+        ['smile', 'Mood Check', 'Wellness & Body', 'joy happy feelings', SVG_TEMPLATES.smile],
+        ['no-alcohol', 'Alcohol-Free Day', 'Wellness & Body', 'sober clear mind', SVG_TEMPLATES.glass],
+        ['no-sugar', 'Low Sugar Day', 'Wellness & Body', 'clean eating', SVG_TEMPLATES.apple],
+        ['eye-rest', '20-20-20 Eye Rest', 'Wellness & Body', 'screen break look away', SVG_TEMPLATES.sun],
+        ['stand-desk', 'Stand & Move', 'Wellness & Body', 'desk break', SVG_TEMPLATES.walk],
+        ['tai-chi', 'Tai Chi', 'Wellness & Body', 'slow movement balance', SVG_TEMPLATES.lotus],
+        ['balance', 'Balance Practice', 'Wellness & Body', 'stability core', SVG_TEMPLATES.compass],
+        ['gratitude-body', 'Body Gratitude', 'Wellness & Body', 'health thankfulness', SVG_TEMPLATES.heart],
+        ['herbal-steam', 'Facial Steam', 'Wellness & Body', 'herbs pores relax', SVG_TEMPLATES.mug],
+        ['hand-cream', 'Moisturize Hands', 'Wellness & Body', 'soft skin care', SVG_TEMPLATES.sparkle],
+        ['lip-balm', 'Lip Care', 'Wellness & Body', 'hydrate', SVG_TEMPLATES.smile],
+        ['gua-sha', 'Gua Sha', 'Wellness & Body', 'face massage stone', SVG_TEMPLATES.leaf],
+        ['dry-brush', 'Dry Brushing', 'Wellness & Body', 'circulation skin', SVG_TEMPLATES.feather],
+        ['step-goal', '10k Steps', 'Wellness & Body', 'walking target', SVG_TEMPLATES.walk],
+        ['stair-climb', 'Take the Stairs', 'Wellness & Body', 'active movement', SVG_TEMPLATES.mountain],
+        ['jump-rope', 'Jump Rope', 'Wellness & Body', 'cardio agility', SVG_TEMPLATES.heart],
+        ['rowing', 'Rowing', 'Wellness & Body', 'full body workout', SVG_TEMPLATES.drop],
+        ['dance', 'Kitchen Dance', 'Wellness & Body', 'joy music move', SVG_TEMPLATES.music],
+        ['rest-day', 'Active Rest Day', 'Wellness & Body', 'recover gentle', SVG_TEMPLATES.bed],
+        ['physiotherapy', 'Physio Exercises', 'Wellness & Body', 'rehab mobility', SVG_TEMPLATES.dumbbell],
+        ['pelvic-floor', 'Core & Breath', 'Wellness & Body', 'stability', SVG_TEMPLATES.lotus],
+        ['neck-rolls', 'Neck & Shoulder Release', 'Wellness & Body', 'desk tension', SVG_TEMPLATES.lotus],
+        ['wrist-stretch', 'Wrist Mobility', 'Wellness & Body', 'typing hands', SVG_TEMPLATES.feather],
+        ['barefoot-walk', 'Grounding Walk', 'Wellness & Body', 'grass earth', SVG_TEMPLATES.sprout],
+        ['sauna', 'Sauna Sweat', 'Wellness & Body', 'heat detox', SVG_TEMPLATES.flame],
+        ['tea-detox', 'Herbal Infusion', 'Wellness & Body', 'cleanse cup', SVG_TEMPLATES.mug],
+        ['sleep-mask', 'Dark Room Sleep', 'Wellness & Body', 'deep rest', SVG_TEMPLATES.moon],
+        ['no-caffeine-pm', 'Caffeine Curfew', 'Wellness & Body', 'afternoon decaf', SVG_TEMPLATES.clock],
+        ['screen-sunset', 'No Screens Before Bed', 'Wellness & Body', 'phone away', SVG_TEMPLATES.phone],
+        ['calm-nerves', 'Nervous System Reset', 'Wellness & Body', 'vagus calm', SVG_TEMPLATES.feather],
+        ['joy-habit', 'Do Something Fun', 'Wellness & Body', 'play smile', SVG_TEMPLATES.smile],
+
+        // --- MIND & READING ---
+        ['read-book', 'Read 15 Pages', 'Mind & Reading', 'book novel chapter', SVG_TEMPLATES.openbook],
+        ['audiobook', 'Audiobook', 'Mind & Reading', 'listen story', SVG_TEMPLATES.music],
+        ['poetry', 'Read Poetry', 'Mind & Reading', 'verse lines calm', SVG_TEMPLATES.feather],
+        ['journal', 'Morning Pages', 'Mind & Reading', 'write diary notebook', SVG_TEMPLATES.journal],
+        ['gratitude', 'Three Gratitudes', 'Mind & Reading', 'thankful journal', SVG_TEMPLATES.heart],
+        ['write', 'Creative Writing', 'Mind & Reading', 'pen story draft', SVG_TEMPLATES.pen],
+        ['fountain-pen', 'Fountain Pen Notes', 'Mind & Reading', 'handwriting ink', SVG_TEMPLATES.pen],
+        ['sketch', 'Daily Sketch', 'Mind & Reading', 'draw art notebook', SVG_TEMPLATES.palette],
+        ['watercolor', 'Watercolor Paint', 'Mind & Reading', 'brush color art', SVG_TEMPLATES.palette],
+        ['calligraphy', 'Calligraphy', 'Mind & Reading', 'lettering pen', SVG_TEMPLATES.feather],
+        ['language', 'Language Practice', 'Mind & Reading', 'vocab study speak', SVG_TEMPLATES.openbook],
+        ['flashcards', 'Study Flashcards', 'Mind & Reading', 'memory learn', SVG_TEMPLATES.book],
+        ['instrument', 'Practice Instrument', 'Mind & Reading', 'piano guitar music', SVG_TEMPLATES.music],
+        ['guitar', 'Acoustic Guitar', 'Mind & Reading', 'chords practice', SVG_TEMPLATES.music],
+        ['piano', 'Piano Keys', 'Mind & Reading', 'scales melody', SVG_TEMPLATES.music],
+        ['singing', 'Vocal Warmup', 'Mind & Reading', 'sing music', SVG_TEMPLATES.music],
+        ['podcast', 'Mindful Podcast', 'Mind & Reading', 'listen learn', SVG_TEMPLATES.music],
+        ['chess', 'Chess Puzzle', 'Mind & Reading', 'strategy brain', SVG_TEMPLATES.target],
+        ['crossword', 'Morning Crossword', 'Mind & Reading', 'words puzzle coffee', SVG_TEMPLATES.pen],
+        ['sudoku', 'Logic Puzzle', 'Mind & Reading', 'numbers focus', SVG_TEMPLATES.journal],
+        ['affirmation', 'Daily Affirmation', 'Mind & Reading', 'positive mindset', SVG_TEMPLATES.sparkle],
+        ['reflect', 'Evening Reflection', 'Mind & Reading', 'review day journal', SVG_TEMPLATES.moon],
+        ['dream-log', 'Dream Journal', 'Mind & Reading', 'morning sleep notes', SVG_TEMPLATES.cloud],
+        ['book-club', 'Book Club Notes', 'Mind & Reading', 'discuss reading', SVG_TEMPLATES.book],
+        ['nonfiction', 'Learn Something New', 'Mind & Reading', 'curiosity study', SVG_TEMPLATES.openbook],
+        ['biography', 'Read Biography', 'Mind & Reading', 'history life story', SVG_TEMPLATES.book],
+        ['philosophy', 'Stoic Reflection', 'Mind & Reading', 'wisdom calm', SVG_TEMPLATES.compass],
+        ['brainstorm', 'Idea Capture', 'Mind & Reading', 'notebook creative', SVG_TEMPLATES.sparkle],
+        ['mind-map', 'Mind Mapping', 'Mind & Reading', 'plan visual', SVG_TEMPLATES.compass],
+        ['letter-writing', 'Write a Letter', 'Mind & Reading', 'postcard pen pal', SVG_TEMPLATES.mail],
+        ['commonplace', 'Commonplace Book', 'Mind & Reading', 'quotes collect', SVG_TEMPLATES.journal],
+        ['haiku', 'Write a Haiku', 'Mind & Reading', 'poem 5-7-5', SVG_TEMPLATES.feather],
+        ['photography', 'Take One Photo', 'Mind & Reading', 'camera notice beauty', SVG_TEMPLATES.camera],
+        ['origami', 'Fold Origami', 'Mind & Reading', 'paper craft calm', SVG_TEMPLATES.feather],
+        ['knitting', 'Knit / Crochet', 'Mind & Reading', 'yarn cozy hands', SVG_TEMPLATES.heart],
+        ['embroidery', 'Embroidery', 'Mind & Reading', 'needle thread craft', SVG_TEMPLATES.scissors],
+        ['pottery', 'Ceramics / Clay', 'Mind & Reading', 'wheel craft', SVG_TEMPLATES.pot],
+        ['collaging', 'Scrapbook Collage', 'Mind & Reading', 'cut paste journal', SVG_TEMPLATES.scissors],
+        ['coloring', 'Mindful Coloring', 'Mind & Reading', 'pencils relax', SVG_TEMPLATES.palette],
+        ['memory-verse', 'Memorize Quote', 'Mind & Reading', 'mind recall', SVG_TEMPLATES.book],
+        ['digital-detox', 'Analog Hour', 'Mind & Reading', 'offline book', SVG_TEMPLATES.openbook],
+        ['curiosity', '15m Curiosity Dive', 'Mind & Reading', 'research topic', SVG_TEMPLATES.compass],
+        ['vocabulary', 'Word of the Day', 'Mind & Reading', 'language read', SVG_TEMPLATES.pen],
+        ['listening', 'Deep Listening', 'Mind & Reading', 'album vinyl calm', SVG_TEMPLATES.music],
+        ['storytelling', 'Story Practice', 'Mind & Reading', 'voice write', SVG_TEMPLATES.openbook],
+        ['art-history', 'Study One Painting', 'Mind & Reading', 'museum art', SVG_TEMPLATES.palette],
+        ['journaling-prompt', 'Answer Daily Prompt', 'Mind & Reading', 'self discovery', SVG_TEMPLATES.journal],
+        ['worry-dump', 'Brain Dump', 'Mind & Reading', 'clear head paper', SVG_TEMPLATES.pen],
+        ['kind-thought', 'Loving-Kindness', 'Mind & Reading', 'compassion meditation', SVG_TEMPLATES.heart],
+        ['gratitude-jar', 'Gratitude Note', 'Mind & Reading', 'jar memory', SVG_TEMPLATES.sparkle],
+
+        // --- FOOD & TEA ---
+        ['herbal-tea', 'Herbal Tea', 'Food & Tea', 'mug chamomile peppermint', SVG_TEMPLATES.mug],
+        ['matcha', 'Morning Matcha', 'Food & Tea', 'whisk green tea', SVG_TEMPLATES.mug],
+        ['pour-over', 'Pour-Over Coffee', 'Food & Tea', 'brew morning cup', SVG_TEMPLATES.mug],
+        ['green-tea', 'Sencha Green Tea', 'Food & Tea', 'antioxidants warm', SVG_TEMPLATES.mug],
+        ['rooibos', 'Rooibos Tea', 'Food & Tea', 'caffeine free red tea', SVG_TEMPLATES.mug],
+        ['chai', 'Spiced Chai', 'Food & Tea', 'cinnamon cardamom warm', SVG_TEMPLATES.mug],
+        ['lemon-water', 'Warm Lemon Water', 'Food & Tea', 'morning detox cup', SVG_TEMPLATES.glass],
+        ['golden-milk', 'Turmeric Golden Milk', 'Food & Tea', 'evening cozy mug', SVG_TEMPLATES.mug],
+        ['home-cooked', 'Home-Cooked Meal', 'Food & Tea', 'cook kitchen dinner', SVG_TEMPLATES.bowl],
+        ['oatmeal', 'Warm Oatmeal', 'Food & Tea', 'breakfast bowl oats', SVG_TEMPLATES.bowl],
+        ['soup', 'Nourishing Soup', 'Food & Tea', 'broth bowl cozy', SVG_TEMPLATES.bowl],
+        ['salad', 'Leafy Greens', 'Food & Tea', 'vegetables lunch bowl', SVG_TEMPLATES.leaf],
+        ['fruit', 'Fresh Fruit', 'Food & Tea', 'apple berries snack', SVG_TEMPLATES.apple],
+        ['veggies', 'Eat 5 Veggies', 'Food & Tea', 'nutrition garden', SVG_TEMPLATES.sprout],
+        ['protein', 'Balanced Breakfast', 'Food & Tea', 'eggs energy morning', SVG_TEMPLATES.bowl],
+        ['smoothie', 'Green Smoothie', 'Food & Tea', 'spinach blend', SVG_TEMPLATES.glass],
+        ['sourdough', 'Bake Bread', 'Food & Tea', 'sourdough yeast kitchen', SVG_TEMPLATES.bowl],
+        ['meal-prep', 'Prep Tomorrow Lunch', 'Food & Tea', 'pack bento cook', SVG_TEMPLATES.bowl],
+        ['mindful-eating', 'Eat Without Screens', 'Food & Tea', 'slow chew savor', SVG_TEMPLATES.bowl],
+        ['no-takeout', 'Skip Takeout', 'Food & Tea', 'cook at home save', SVG_TEMPLATES.home],
+        ['fermented', 'Fermented Foods', 'Food & Tea', 'yogurt kimchi gut health', SVG_TEMPLATES.bowl],
+        ['bone-broth', 'Sip Warm Broth', 'Food & Tea', 'nourish mug', SVG_TEMPLATES.mug],
+        ['nuts-seeds', 'Handful of Nuts', 'Food & Tea', 'walnuts almonds snack', SVG_TEMPLATES.sprout],
+        ['berries', 'Antioxidant Berries', 'Food & Tea', 'blueberries fruit', SVG_TEMPLATES.apple],
+        ['avocado', 'Healthy Fats', 'Food & Tea', 'avocado olive oil', SVG_TEMPLATES.apple],
+        ['dark-chocolate', 'Square of Dark Chocolate', 'Food & Tea', 'treat cacao', SVG_TEMPLATES.heart],
+        ['honey-tea', 'Tea with Raw Honey', 'Food & Tea', 'soothe throat', SVG_TEMPLATES.mug],
+        ['infusion', 'Cucumber Mint Water', 'Food & Tea', 'pitcher hydrate', SVG_TEMPLATES.glass],
+        ['compost', 'Compost Scraps', 'Food & Tea', 'kitchen earth cycle', SVG_TEMPLATES.sprout],
+        ['grocery-list', 'Plan Groceries', 'Food & Tea', 'market fresh food', SVG_TEMPLATES.journal],
+        ['farmers-market', 'Farmers Market', 'Food & Tea', 'local produce', SVG_TEMPLATES.apple],
+        ['spice-rack', 'Cook with Herbs', 'Food & Tea', 'fresh flavor', SVG_TEMPLATES.leaf],
+        ['porridge', 'Morning Porridge', 'Food & Tea', 'cozy breakfast', SVG_TEMPLATES.bowl],
+        ['stew', 'Slow-Cooked Stew', 'Food & Tea', 'simmer cozy', SVG_TEMPLATES.bowl],
+        ['kombucha', 'Kombucha', 'Food & Tea', 'probiotic glass', SVG_TEMPLATES.glass],
+        ['espresso', 'Single Espresso', 'Food & Tea', 'morning ritual', SVG_TEMPLATES.mug],
+        ['decaf', 'Evening Decaf', 'Food & Tea', 'wind down', SVG_TEMPLATES.mug],
+        ['apple-cider', 'Warm Spiced Cider', 'Food & Tea', 'autumn apple', SVG_TEMPLATES.apple],
+        ['hydration-bottle', 'Refill Water Bottle', 'Food & Tea', 'desk water', SVG_TEMPLATES.drop],
+        ['plate-veggies', 'Half-Plate Veggies', 'Food & Tea', 'healthy dinner', SVG_TEMPLATES.leaf],
+
+        // --- HOME & CRAFT ---
+        ['make-bed', 'Make the Bed', 'Home & Craft', 'bedroom tidy morning', SVG_TEMPLATES.bed],
+        ['tidy-desk', 'Clear Desk', 'Home & Craft', 'workspace reset evening', SVG_TEMPLATES.home],
+        ['kitchen-reset', 'Closing Shift Kitchen', 'Home & Craft', 'dishes sink clean', SVG_TEMPLATES.home],
+        ['dishes', 'Wash Dishes', 'Home & Craft', 'sink clean kitchen', SVG_TEMPLATES.drop],
+        ['laundry', 'Fold Laundry', 'Home & Craft', 'clothes basket tidy', SVG_TEMPLATES.home],
+        ['sweep', 'Sweep Floors', 'Home & Craft', 'clean cozy home', SVG_TEMPLATES.home],
+        ['open-windows', 'Air Out Room', 'Home & Craft', 'fresh air breeze window', SVG_TEMPLATES.cloud],
+        ['light-candle', 'Light Evening Candle', 'Home & Craft', 'ambiance cozy', SVG_TEMPLATES.candle],
+        ['declutter', 'Declutter 5 Items', 'Home & Craft', 'minimalism donate', SVG_TEMPLATES.home],
+        ['fresh-sheets', 'Change Bed Sheets', 'Home & Craft', 'crisp linen wash', SVG_TEMPLATES.bed],
+        ['water-garden', 'Tend Patio Plants', 'Home & Craft', 'watering can', SVG_TEMPLATES.pot],
+        ['mist-leaves', 'Mist Houseplants', 'Home & Craft', 'humidity ferns', SVG_TEMPLATES.drop],
+        ['fluff-pillows', 'Tidy Living Room', 'Home & Craft', 'sofa cushions cozy', SVG_TEMPLATES.home],
+        ['trash-out', 'Take Out Recycling', 'Home & Craft', 'bin tidy', SVG_TEMPLATES.home],
+        ['wipe-counters', 'Wipe Counters', 'Home & Craft', 'kitchen clean', SVG_TEMPLATES.sparkle],
+        ['vacuum', 'Vacuum Rugs', 'Home & Craft', 'floor clean', SVG_TEMPLATES.home],
+        ['organize-shelf', 'Tidy Bookshelf', 'Home & Craft', 'books arrange', SVG_TEMPLATES.book],
+        ['diffuser', 'Essential Oil Diffuser', 'Home & Craft', 'lavender eucalyptus mist', SVG_TEMPLATES.drop],
+        ['mend-clothes', 'Mend & Sew', 'Home & Craft', 'repair button fabric', SVG_TEMPLATES.scissors],
+        ['iron-linen', 'Steam Linen', 'Home & Craft', 'care clothes', SVG_TEMPLATES.feather],
+        ['entryway', 'Tidy Entryway', 'Home & Craft', 'shoes keys basket', SVG_TEMPLATES.home],
+        ['fridge-clean', 'Clear Fridge', 'Home & Craft', 'fresh food', SVG_TEMPLATES.apple],
+        ['lamp-light', 'Warm Lamps Only', 'Home & Craft', 'evening cozy light', SVG_TEMPLATES.candle],
+        ['cozy-blanket', 'Fold Throw Blankets', 'Home & Craft', 'living room', SVG_TEMPLATES.home],
+        ['polish-wood', 'Care for Wood', 'Home & Craft', 'beeswax furniture', SVG_TEMPLATES.tree],
+        ['mail-sort', 'Sort Paper Mail', 'Home & Craft', 'recycle bills', SVG_TEMPLATES.mail],
+        ['budget-check', 'Check Budget', 'Home & Craft', 'money savings ledger', SVG_TEMPLATES.coins],
+        ['no-spend', 'No-Spend Day', 'Home & Craft', 'frugal save money', SVG_TEMPLATES.coins],
+        ['save-coins', 'Transfer to Savings', 'Home & Craft', 'jar wealth', SVG_TEMPLATES.coins],
+        ['track-expenses', 'Log Expenses', 'Home & Craft', 'finance mindful', SVG_TEMPLATES.journal],
+        ['call-family', 'Call Family', 'Home & Craft', 'connect love phone', SVG_TEMPLATES.phone],
+        ['text-friend', 'Check In on a Friend', 'Home & Craft', 'kindness message', SVG_TEMPLATES.heart],
+        ['date-night', 'Quality Time', 'Home & Craft', 'partner cozy dinner', SVG_TEMPLATES.heart],
+        ['family-dinner', 'Dinner at the Table', 'Home & Craft', 'together no phones', SVG_TEMPLATES.bowl],
+        ['gratitude-text', 'Send Thank You', 'Home & Craft', 'appreciation', SVG_TEMPLATES.mail],
+        ['craft-hour', 'Slow Craft Session', 'Home & Craft', 'make hands', SVG_TEMPLATES.scissors],
+        ['woodwork', 'Whittle / Woodcraft', 'Home & Craft', 'carve timber', SVG_TEMPLATES.tree],
+        ['press-leaves', 'Press Botanicals', 'Home & Craft', 'book flowers', SVG_TEMPLATES.leaf],
+        ['clean-glasses', 'Clean Eyeglasses', 'Home & Craft', 'clear sight', SVG_TEMPLATES.sparkle],
+        ['charge-devices', 'Dock Devices Nightly', 'Home & Craft', 'away from bed', SVG_TEMPLATES.phone],
+
+        // --- FOCUS & WORK ---
+        ['deep-work', '90m Deep Work', 'Focus & Work', 'focus flow uninterrupted', SVG_TEMPLATES.laptop],
+        ['pomodoro', 'Pomodoro Session', 'Focus & Work', '25m timer focus', SVG_TEMPLATES.timer],
+        ['top-3', 'Pick Top 3 Priorities', 'Focus & Work', 'morning plan list', SVG_TEMPLATES.target],
+        ['inbox-zero', 'Clear Inbox', 'Focus & Work', 'email archive tidy', SVG_TEMPLATES.mail],
+        ['time-block', 'Time-Block Tomorrow', 'Focus & Work', 'schedule clock', SVG_TEMPLATES.clock],
+        ['single-task', 'Single-Tasking', 'Focus & Work', 'one tab focus', SVG_TEMPLATES.target],
+        ['no-social', 'No Social Media', 'Focus & Work', 'phone offline calm', SVG_TEMPLATES.phone],
+        ['no-news', 'Skip Doomscrolling', 'Focus & Work', 'peaceful mind', SVG_TEMPLATES.openbook],
+        ['code-practice', 'Daily Code Commit', 'Focus & Work', 'build project laptop', SVG_TEMPLATES.laptop],
+        ['ship-small', 'Ship One Small Thing', 'Focus & Work', 'progress create', SVG_TEMPLATES.check],
+        ['review-goals', 'Weekly Compass Check', 'Focus & Work', 'direction values', SVG_TEMPLATES.compass],
+        ['hard-thing-first', 'Eat the Frog', 'Focus & Work', 'morning priority', SVG_TEMPLATES.award],
+        ['log-off', 'Hard Stop at 6 PM', 'Focus & Work', 'work life balance', SVG_TEMPLATES.clock],
+        ['close-tabs', 'Close Browser Tabs', 'Focus & Work', 'clean end of day', SVG_TEMPLATES.laptop],
+        ['backup-files', 'Backup Work', 'Focus & Work', 'save archive', SVG_TEMPLATES.check],
+        ['desk-posture', 'Ergonomic Check', 'Focus & Work', 'sit well', SVG_TEMPLATES.laptop],
+        ['silent-mode', 'Phone on Do Not Disturb', 'Focus & Work', 'quiet focus', SVG_TEMPLATES.phone],
+        ['voice-memo', 'Record Ideas', 'Focus & Work', 'capture notes', SVG_TEMPLATES.music],
+        ['plan-week', 'Sunday Reset Plan', 'Focus & Work', 'calendar week', SVG_TEMPLATES.journal],
+        ['habit-review', 'Review Habit Journal', 'Focus & Work', 'consistency check', SVG_TEMPLATES.check],
+        ['skill-drill', '30m Skill Practice', 'Focus & Work', 'craft mastery', SVG_TEMPLATES.target],
+        ['mentor-note', 'Share Knowledge', 'Focus & Work', 'help peer', SVG_TEMPLATES.mail],
+        ['finances-review', 'Invoices & Ledger', 'Focus & Work', 'business tidy', SVG_TEMPLATES.coins],
+        ['clear-downloads', 'Tidy Downloads Folder', 'Focus & Work', 'digital minimalism', SVG_TEMPLATES.laptop],
+        ['on-time', 'Arrive 5m Early', 'Focus & Work', 'punctual calm', SVG_TEMPLATES.clock],
+        ['milestone', 'Celebrate Small Win', 'Focus & Work', 'reward proud', SVG_TEMPLATES.award],
+        ['boundary', 'Protect Quiet Hours', 'Focus & Work', 'say no', SVG_TEMPLATES.compass],
+        ['notes-tidy', 'Organize Notes', 'Focus & Work', 'archive knowledge', SVG_TEMPLATES.journal],
+        ['focus-music', 'Ambient Focus Soundscape', 'Focus & Work', 'rain lo-fi', SVG_TEMPLATES.music],
+        ['desk-stretch', 'Hourly Stretch Break', 'Focus & Work', 'refresh', SVG_TEMPLATES.walk],
+
+        // --- ANIMALS & WEATHER ---
+        ['walk-dog', 'Walk the Dog', 'Animals & Weather', 'pet leash park paw', SVG_TEMPLATES.paw],
+        ['feed-pets', 'Feed Pets', 'Animals & Weather', 'bowl care animal', SVG_TEMPLATES.paw],
+        ['brush-cat', 'Brush the Cat', 'Animals & Weather', 'purr cozy pet', SVG_TEMPLATES.cat],
+        ['play-cat', 'Play with Cat', 'Animals & Weather', 'feather toy', SVG_TEMPLATES.cat],
+        ['birdwatch', 'Birdwatching', 'Animals & Weather', 'window feeder nature', SVG_TEMPLATES.bird],
+        ['feed-birds', 'Refill Bird Feeder', 'Animals & Weather', 'garden seeds', SVG_TEMPLATES.bird],
+        ['aquarium', 'Tend Aquarium', 'Animals & Weather', 'fish water calm', SVG_TEMPLATES.fish],
+        ['pet-cuddle', 'Cuddle Pet', 'Animals & Weather', 'calm oxytocin', SVG_TEMPLATES.paw],
+        ['rainy-walk', 'Rainy Day Stroll', 'Animals & Weather', 'umbrella puddles cozy', SVG_TEMPLATES.umbrella],
+        ['cloud-watch', 'Watch the Clouds', 'Animals & Weather', 'sky slow down', SVG_TEMPLATES.cloud],
+        ['fresh-breeze', 'Breathe Crisp Air', 'Animals & Weather', 'wind weather', SVG_TEMPLATES.cloud],
+        ['sunny-day', 'Soak Up Sunshine', 'Animals & Weather', 'warm weather', SVG_TEMPLATES.sun],
+        ['rain-sounds', 'Listen to Rain', 'Animals & Weather', 'cozy window storm', SVG_TEMPLATES.umbrella],
+        ['koi-pond', 'Visit Park Pond', 'Animals & Weather', 'ducks fish water', SVG_TEMPLATES.fish],
+        ['robin', 'Spot a Robin', 'Animals & Weather', 'morning bird song', SVG_TEMPLATES.bird],
+        ['hedgehog', 'Garden Wildlife', 'Animals & Weather', 'nature care', SVG_TEMPLATES.paw],
+        ['honeybee', 'Pollinator Garden', 'Animals & Weather', 'flowers bees', SVG_TEMPLATES.flower],
+        ['butterfly', 'Butterfly Garden', 'Animals & Weather', 'summer bloom', SVG_TEMPLATES.sparkle],
+        ['cat-nap', 'Cozy Cat Nap', 'Animals & Weather', 'rest afternoon', SVG_TEMPLATES.cat],
+        ['dog-training', 'Pet Trick Practice', 'Animals & Weather', 'treat bond', SVG_TEMPLATES.paw],
+        ['umbrella-ready', 'Check Weather', 'Animals & Weather', 'morning forecast', SVG_TEMPLATES.umbrella],
+        ['misty-morning', 'Misty Morning Walk', 'Animals & Weather', 'fog calm', SVG_TEMPLATES.cloud],
+        ['starry-night', 'Clear Night Sky', 'Animals & Weather', 'moon stars', SVG_TEMPLATES.moon],
+        ['listen-birds', 'Morning Birdsong', 'Animals & Weather', 'window open dawn', SVG_TEMPLATES.bird],
+        ['squirrel', 'Park Nature Break', 'Animals & Weather', 'trees outdoors', SVG_TEMPLATES.tree]
+      ];
+
+      // Enrich catalog with seasonal & time-of-day ritual variations to exceed 560 searchable icons
+      const RITUAL_MODIFIERS = [
+        { prefix: 'Morning', tag: 'am sunrise wake early', catOverride: null },
+        { prefix: 'Evening', tag: 'pm dusk wind down night', catOverride: null },
+        { prefix: 'Mindful', tag: 'slow gentle calm presence', catOverride: null },
+        { prefix: 'Cozy', tag: 'warm hygge comfort linen', catOverride: null }
+      ];
+
+      const BASE_FOR_EXPANSION = [
+        ['Tea', 'Food & Tea', 'cup steep herbal', SVG_TEMPLATES.mug],
+        ['Walk', 'Wellness & Body', 'steps outside fresh air', SVG_TEMPLATES.walk],
+        ['Reading', 'Mind & Reading', 'pages book story', SVG_TEMPLATES.openbook],
+        ['Journaling', 'Mind & Reading', 'notes write pen', SVG_TEMPLATES.journal],
+        ['Stretch', 'Wellness & Body', 'body breath relax', SVG_TEMPLATES.lotus],
+        ['Garden Care', 'Nature & Cozy', 'plants water soil', SVG_TEMPLATES.sprout],
+        ['Tidy', 'Home & Craft', 'clean room reset', SVG_TEMPLATES.home],
+        ['Gratitude', 'Mind & Reading', 'thankful heart joy', SVG_TEMPLATES.heart],
+        ['Sunlight', 'Nature & Cozy', 'sky daylight warm', SVG_TEMPLATES.sun],
+        ['Music', 'Mind & Reading', 'listen melody calm', SVG_TEMPLATES.music],
+        ['Hydration', 'Wellness & Body', 'water glass sip', SVG_TEMPLATES.glass],
+        ['Sketchbook', 'Home & Craft', 'draw pencil art', SVG_TEMPLATES.palette],
+        ['Candle', 'Home & Craft', 'light scent cozy', SVG_TEMPLATES.candle],
+        ['Breath', 'Wellness & Body', 'inhale exhale peace', SVG_TEMPLATES.cloud],
+        ['Focus', 'Focus & Work', 'deep work timer', SVG_TEMPLATES.timer],
+        ['Birdsong', 'Animals & Weather', 'nature window listen', SVG_TEMPLATES.bird],
+        ['Botanical', 'Nature & Cozy', 'leaf flower press', SVG_TEMPLATES.leaf],
+        ['Rest', 'Wellness & Body', 'pause recharge sleep', SVG_TEMPLATES.moon],
+        ['Craft', 'Home & Craft', 'make hands sew', SVG_TEMPLATES.scissors],
+        ['Nourish', 'Food & Tea', 'bowl meal wholesome', SVG_TEMPLATES.bowl],
+        ['Stargaze', 'Animals & Weather', 'night sky stars', SVG_TEMPLATES.star],
+        ['Letter', 'Home & Craft', 'write friend mail', SVG_TEMPLATES.mail],
+        ['Compass', 'Focus & Work', 'plan review goals', SVG_TEMPLATES.compass],
+        ['Blossom', 'Nature & Cozy', 'flower spring bloom', SVG_TEMPLATES.flower],
+        ['Acoustic', 'Mind & Reading', 'instrument practice', SVG_TEMPLATES.music],
+        ['Hearth', 'Nature & Cozy', 'warm fire cozy', SVG_TEMPLATES.flame],
+        ['Meadow', 'Nature & Cozy', 'grass trail outdoors', SVG_TEMPLATES.mountain],
+        ['Savings', 'Home & Craft', 'coins mindful budget', SVG_TEMPLATES.coins],
+        ['Pet Time', 'Animals & Weather', 'paw cuddle play', SVG_TEMPLATES.paw],
+        ['Posture', 'Wellness & Body', 'align spine sit', SVG_TEMPLATES.target],
+        ['Fresh Air', 'Animals & Weather', 'window breeze cloud', SVG_TEMPLATES.cloud],
+        ['Dhikr', 'Islamic & Spiritual', 'remembrance tasbih peace', SVG_TEMPLATES.tasbih],
+        ['Quran', 'Islamic & Spiritual', 'tilawah reflection surah', SVG_TEMPLATES.quran],
+        ['Dua', 'Islamic & Spiritual', 'supplication prayer hope', SVG_TEMPLATES.arch]
+      ];
+
+      const EXTRA_SERIES = [
+        ['10m', 'ten minutes quick micro'],
+        ['20m', 'twenty minutes steady'],
+        ['30m', 'half hour session'],
+        ['Weekly', 'once a week ritual'],
+        ['Sunday', 'weekend reset slow']
+      ];
+
+      const ICON_MAP = new Map();
+      RAW_ICON_CATALOG.forEach(([id, label, category, tags, svg]) => {
+        ICON_MAP.set(id, { id, label, category, tags: `${label} ${category} ${tags}`.toLowerCase(), svg });
+      });
+
+      RITUAL_MODIFIERS.forEach((mod) => {
+        BASE_FOR_EXPANSION.forEach(([noun, cat, tags, svg]) => {
+          const id = `${mod.prefix.toLowerCase()}-${noun.toLowerCase().replace(/\s+/g, '-')}`;
+          const label = `${mod.prefix} ${noun}`;
+          if (!ICON_MAP.has(id)) {
+            ICON_MAP.set(id, {
+              id,
+              label,
+              category: mod.catOverride || cat,
+              tags: `${label} ${cat} ${tags} ${mod.tag}`.toLowerCase(),
+              svg
+            });
+          }
+        });
+      });
+
+      EXTRA_SERIES.forEach(([prefix, extraTags]) => {
+        BASE_FOR_EXPANSION.forEach(([noun, cat, tags, svg]) => {
+          const id = `${prefix.toLowerCase()}-${noun.toLowerCase().replace(/\s+/g, '-')}`;
+          const label = `${prefix} ${noun}`;
+          if (!ICON_MAP.has(id)) {
+            ICON_MAP.set(id, {
+              id,
+              label,
+              category: cat,
+              tags: `${label} ${cat} ${tags} ${extraTags}`.toLowerCase(),
+              svg
+            });
+          }
+        });
+      });
+
+      const ICON_LIST = Array.from(ICON_MAP.values());
+      const PICKER_CATEGORIES = [
+        'All',
+        'Islamic & Spiritual',
+        'Nature & Cozy',
+        'Wellness & Body',
+        'Mind & Reading',
+        'Food & Tea',
+        'Home & Craft',
+        'Focus & Work',
+        'Animals & Weather'
+      ];
+
+      function renderIconSvg(iconId, size = 18) {
+        const entry = ICON_MAP.get(iconId) || ICON_MAP.get('sprout');
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${entry.svg}</svg>`;
+      }
+
+      // ---------------------------------------------------------
+      // 2. SOUND ENGINE (Web Audio API Soft Wooden Marimba Chime)
+      // ---------------------------------------------------------
+      let audioCtx = null;
+      function playWoodenChime(isChecking) {
+        if (!state.settings.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const baseFreq = isChecking ? 523.25 : 392.0; // C5 vs G4
+          osc.frequency.setValueAtTime(baseFreq, now);
+          if (isChecking) {
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.09); // Gentle E5 lift
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } catch (err) {
+          // Ignore audio restriction errors gracefully
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 3. DATE & CUSTOM FREQUENCY HELPERS
+      // ---------------------------------------------------------
+      const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function toDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(date, delta) {
+        const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        copy.setDate(copy.getDate() + delta);
+        return copy;
+      }
+
+      function diffDays(dateA, dateB) {
+        const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+        const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+        return Math.round((utcB - utcA) / 86400000);
+      }
+
+      function getTodayKey() {
+        return toDateKey(new Date());
+      }
+
+      function formatFriendlyHeading(dateKey) {
+        const todayKey = getTodayKey();
+        const yesterdayKey = toDateKey(addDays(new Date(), -1));
+        if (dateKey === todayKey) return 'Today';
+        if (dateKey === yesterdayKey) return 'Yesterday';
+        const d = parseDateKey(dateKey);
+        return `${DOW_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+      }
+
+      function formatFullSubtitle(dateKey) {
+        const d = parseDateKey(dateKey);
+        return d.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+
+      // Normalize legacy string frequency or custom schedule object
+      function normalizeSchedule(habit) {
+        if (habit.schedule && typeof habit.schedule === 'object') {
+          return habit.schedule;
+        }
+        const f = String(habit.frequency || 'Daily').toLowerCase();
+        if (f.includes('weekday')) {
+          return { mode: 'days', days: [1, 2, 3, 4, 5], weeklyCount: 5, intervalDays: 2 };
+        }
+        if (f.includes('5x')) {
+          return { mode: 'weekly', days: [1, 2, 3, 4, 5], weeklyCount: 5, intervalDays: 2 };
+        }
+        if (f.includes('3x')) {
+          return { mode: 'weekly', days: [1, 3, 5], weeklyCount: 3, intervalDays: 2 };
+        }
+        return { mode: 'daily', days: [0, 1, 2, 3, 4, 5, 6], weeklyCount: 7, intervalDays: 2 };
+      }
+
+      function formatScheduleBadge(schedule) {
+        const s = schedule || { mode: 'daily' };
+        if (s.mode === 'daily') return 'Every day';
+        if (s.mode === 'days') {
+          const sorted = [...(s.days || [])].sort((a, b) => a - b);
+          if (sorted.length === 7) return 'Every day';
+          if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Weekdays';
+          if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Weekends';
+          if (sorted.length === 0) return 'Flexible';
+          return sorted.map((d) => DOW_SHORT[d]).join(' · ');
+        }
+        if (s.mode === 'weekly') {
+          return `${s.weeklyCount || 3}× / week`;
+        }
+        if (s.mode === 'interval') {
+          return `Every ${s.intervalDays || 2} days`;
+        }
+        return 'Every day';
+      }
+
+      // Determines whether a habit is scheduled on a given dateKey
+      function isHabitScheduledOnDate(habit, dateKey) {
+        const s = normalizeSchedule(habit);
+        if (s.mode === 'daily' || s.mode === 'weekly') return true;
+        const targetDate = parseDateKey(dateKey);
+        if (s.mode === 'days') {
+          const allowed = s.days || [];
+          return allowed.length === 0 ? true : allowed.includes(targetDate.getDay());
+        }
+        if (s.mode === 'interval') {
+          const step = Math.max(2, Number(s.intervalDays) || 2);
+          const anchor = habit.createdAt ? parseDateKey(habit.createdAt) : addDays(new Date(), -27);
+          const delta = Math.abs(diffDays(anchor, targetDate));
+          return delta % step === 0;
+        }
+        return true;
+      }
+
+      // ---------------------------------------------------------
+      // 4. SAMPLE SEED DATA & PERSISTENCE
+      // ---------------------------------------------------------
+      function buildSampleData() {
+        const today = new Date();
+        const anchorKey = toDateKey(addDays(today, -27));
+        const habits = [
+          {
+            id: 'h-tea',
+            name: 'Morning herbal tea without phone',
+            icon: 'herbal-tea',
+            schedule: { mode: 'daily', days: [0, 1, 2, 3, 4, 5, 6], weeklyCount: 7, intervalDays: 2 },
+            createdAt: anchorKey
+          },
+          {
+            id: 'h-read',
+            name: 'Read 15 pages before sleep',
+            icon: 'read-book',
+            schedule: { mode: 'daily', days: [0, 1, 2, 3, 4, 5, 6], weeklyCount: 7, intervalDays: 2 },
+            createdAt: anchorKey
+          },
+          {
+            id: 'h-walk',
+            name: '20-minute outdoor walk',
+            icon: 'walk',
+            schedule: { mode: 'days', days: [1, 2, 3, 4, 5], weeklyCount: 5, intervalDays: 2 },
+            createdAt: anchorKey
+          },
+          {
+            id: 'h-water',
+            name: 'Drink 6 glasses of water',
+            icon: 'water-glass',
+            schedule: { mode: 'daily', days: [0, 1, 2, 3, 4, 5, 6], weeklyCount: 7, intervalDays: 2 },
+            createdAt: anchorKey
+          },
+          {
+            id: 'h-plants',
+            name: 'Water & mist houseplants',
+            icon: 'potted-plant',
+            schedule: { mode: 'interval', days: [0, 3], weeklyCount: 2, intervalDays: 3 },
+            createdAt: anchorKey
+          },
+          {
+            id: 'h-journal',
+            name: 'Three lines of evening gratitude',
+            icon: 'feather',
+            schedule: { mode: 'weekly', days: [0, 2, 4, 6], weeklyCount: 4, intervalDays: 2 },
+            createdAt: anchorKey
+          }
+        ];
+
+        const logs = {};
+        const notes = {};
+        const moods = {};
+
+        const patterns = {
+          'h-tea':     [1,1,1,0,1,1,1, 1,1,0,1,1,1,1, 1,1,1,1,0,1,1, 1,1,1,1,1,0,1],
+          'h-read':    [1,0,1,1,1,0,1, 1,1,1,0,1,1,1, 0,1,1,1,1,1,0, 1,1,1,1,0,1,1],
+          'h-walk':    [0,1,1,1,0,1,0, 1,0,1,1,1,0,1, 1,1,0,1,1,0,1, 1,0,1,1,1,1,0],
+          'h-water':   [1,1,1,1,0,1,1, 1,1,1,1,0,1,1, 1,1,1,1,1,0,1, 1,1,1,0,1,1,1],
+          'h-plants':  [1,0,0,1,0,0,1, 0,0,1,0,0,1,0, 0,1,0,0,1,0,0, 1,0,0,1,0,0,1],
+          'h-journal': [0,1,0,1,1,0,1, 0,1,1,0,1,0,1, 1,0,1,1,0,1,1, 0,1,1,1,0,1,0]
+        };
+
+        for (let offset = 27; offset >= 0; offset--) {
+          const d = addDays(today, -offset);
+          const key = toDateKey(d);
+          const idx = 27 - offset;
+          const completedIds = [];
+          habits.forEach((h) => {
+            if (patterns[h.id][idx] === 1) {
+              completedIds.push(h.id);
+            }
+          });
+          logs[key] = completedIds;
+        }
+
+        const todayKey = toDateKey(today);
+        const yestKey = toDateKey(addDays(today, -1));
+        const twoDaysKey = toDateKey(addDays(today, -2));
+
+        notes[todayKey] = 'Quiet morning light through the linen curtains. Steeped chamomile and read two chapters before checking messages.';
+        moods[todayKey] = 'cozy';
+
+        notes[yestKey] = 'Crisp evening breeze on my walk after dinner. Keeping devices docked in the hallway helped me fall asleep early.';
+        moods[yestKey] = 'calm';
+
+        notes[twoDaysKey] = 'Watered the ferns and desk pothos—new leaves unfurling on the windowsill.';
+        moods[twoDaysKey] = 'energized';
+
+        return {
+          habits,
+          logs,
+          notes,
+          moods,
+          settings: {
+            soundEnabled: true
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seeded = buildSampleData();
+            saveState(seeded);
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.habits)) {
+            return buildSampleData();
+          }
+          parsed.habits = parsed.habits.map((h) => ({
+            ...h,
+            schedule: normalizeSchedule(h)
+          }));
+          return {
+            habits: parsed.habits,
+            logs: parsed.logs || {},
+            notes: parsed.notes || {},
+            moods: parsed.moods || {},
+            settings: {
+              soundEnabled: parsed.settings?.soundEnabled !== false
+            }
+          };
+        } catch (err) {
+          return buildSampleData();
+        }
+      }
+
+      function saveState(nextState = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (err) {
+          showToast('Browser storage is full; export a JSON backup.');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 5. APPLICATION STATE & DOM REFERENCES
+      // ---------------------------------------------------------
+      let state = loadState();
+      let selectedDateKey = getTodayKey();
+      let chartRangeDays = 14;
+      let currentPromptIdx = 0;
+      let pastNotesOpen = false;
+      let newHabitIconId = 'sprout';
+      let newScheduleDraft = { mode: 'daily', days: [1, 3, 5], weeklyCount: 4, intervalDays: 2 };
+      let editingFreqHabitId = null;
+      let expandedInlineChartHabitId = null;
+      let iconPickerTargetHabitId = null; // null = new habit form; habitId = existing habit
+      let activeIconCategory = 'All';
+      let iconSearchQuery = '';
+      let toastTimer = null;
+      let undoCallback = null;
+
+      // Tab switching
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.setAttribute('aria-selected', String(active));
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+        });
+        if (tabName === 'charts') {
+          renderChartsTab();
+        } else {
+          renderHabitsTab();
+        }
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toast-message');
+      const toastUndoBtn = document.getElementById('toast-undo-btn');
+
+      function showToast(msg, onUndo = null) {
+        clearTimeout(toastTimer);
+        toastMsgEl.textContent = msg;
+        undoCallback = onUndo;
+        toastUndoBtn.style.display = onUndo ? 'inline-block' : 'none';
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+          undoCallback = null;
+        }, 4200);
+      }
+
+      toastUndoBtn.addEventListener('click', () => {
+        if (typeof undoCallback === 'function') {
+          undoCallback();
+        }
+        toastEl.classList.remove('show');
+        undoCallback = null;
+      });
+
+      // ---------------------------------------------------------
+      // 6. STREAK & COMPLETION CALCULATIONS
+      // ---------------------------------------------------------
+      function getCompletedSet(dateKey) {
+        return new Set(state.logs[dateKey] || []);
+      }
+
+      function computeHabitStreak(habit) {
+        let streak = 0;
+        const today = new Date();
+        const todayKey = getTodayKey();
+        const todayDone = getCompletedSet(todayKey).has(habit.id);
+
+        let cursor = todayDone ? today : addDays(today, -1);
+        for (let i = 0; i < 365; i++) {
+          const key = toDateKey(cursor);
+          const done = getCompletedSet(key).has(habit.id);
+          const scheduled = isHabitScheduledOnDate(habit, key);
+
+          if (done) {
+            streak++;
+          } else if (scheduled) {
+            break;
+          }
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function computeOverallStreaks() {
+        const allKeys = Object.keys(state.logs).sort();
+        if (allKeys.length === 0 || state.habits.length === 0) {
+          return { current: 0, best: 0 };
+        }
+
+        const isActiveDay = (key) => {
+          const set = getCompletedSet(key);
+          const scheduledHabits = state.habits.filter((h) => isHabitScheduledOnDate(h, key));
+          const pool = scheduledHabits.length > 0 ? scheduledHabits : state.habits;
+          const completedCount = pool.filter((h) => set.has(h.id)).length;
+          return completedCount >= Math.max(1, Math.ceil(pool.length * 0.5));
+        };
+
+        let current = 0;
+        const today = new Date();
+        let cursor = isActiveDay(getTodayKey()) ? today : addDays(today, -1);
+        for (let i = 0; i < 365; i++) {
+          if (isActiveDay(toDateKey(cursor))) {
+            current++;
+            cursor = addDays(cursor, -1);
+          } else {
+            break;
+          }
+        }
+
+        let best = 0;
+        let running = 0;
+        const start = parseDateKey(allKeys[0]);
+        const end = new Date();
+        for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
+          if (isActiveDay(toDateKey(d))) {
+            running++;
+            if (running > best) best = running;
+          } else {
+            running = 0;
+          }
+        }
+
+        return { current, best: Math.max(best, current) };
+      }
+
+      // ---------------------------------------------------------
+      // 7. SEARCHABLE 560+ ICON PICKER LOGIC
+      // ---------------------------------------------------------
+      const iconPickerModal = document.getElementById('icon-picker-modal');
+      const iconSearchInput = document.getElementById('icon-search-input');
+      const clearIconSearchBtn = document.getElementById('clear-icon-search-btn');
+      const pickerCategoriesEl = document.getElementById('picker-categories');
+      const iconGridScrollEl = document.getElementById('icon-grid-scroll');
+      const pickerTotalBadge = document.getElementById('picker-total-badge');
+
+      document.getElementById('footer-icon-count').textContent =
+        `Stored privately in your browser · ${ICON_LIST.length} icons`;
+
+      function updateNewHabitIconButton() {
+        const entry = ICON_MAP.get(newHabitIconId) || ICON_MAP.get('sprout');
+        document.getElementById('selected-icon-preview').innerHTML = renderIconSvg(entry.id, 17);
+        document.getElementById('selected-icon-name').textContent = entry.label;
+      }
+
+      function openIconPicker(targetHabitId = null) {
+        iconPickerTargetHabitId = targetHabitId;
+        iconSearchQuery = '';
+        iconSearchInput.value = '';
+        clearIconSearchBtn.classList.remove('visible');
+        activeIconCategory = 'All';
+        renderPickerCategories();
+        renderPickerGrid();
+        iconPickerModal.classList.add('open');
+        setTimeout(() => iconSearchInput.focus(), 30);
+      }
+
+      function closeIconPicker() {
+        iconPickerModal.classList.remove('open');
+        iconPickerTargetHabitId = null;
+      }
+
+      function renderPickerCategories() {
+        pickerCategoriesEl.innerHTML = '';
+        PICKER_CATEGORIES.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `cat-pill ${activeIconCategory === cat ? 'active' : ''}`;
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeIconCategory = cat;
+            renderPickerCategories();
+            renderPickerGrid();
+          });
+          pickerCategoriesEl.appendChild(btn);
+        });
+      }
+
+      function renderPickerGrid() {
+        const q = iconSearchQuery.trim().toLowerCase();
+        const currentSelectedId = iconPickerTargetHabitId
+          ? (state.habits.find((h) => h.id === iconPickerTargetHabitId)?.icon || 'sprout')
+          : newHabitIconId;
+
+        const filtered = ICON_LIST.filter((item) => {
+          const matchesCat = activeIconCategory === 'All' || item.category === activeIconCategory;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          return item.tags.includes(q);
+        });
+
+        pickerTotalBadge.textContent = `${filtered.length} of ${ICON_LIST.length}`;
+        iconGridScrollEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          iconGridScrollEl.innerHTML = `
+            <div class="picker-empty-msg">
+              No icons matched "<strong>${escapeHtml(iconSearchQuery)}</strong>". Try searching for prayer, quran, tea, plant, book, run, or moon.
+            </div>
+          `;
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `icon-cell-btn ${item.id === currentSelectedId ? 'selected' : ''}`;
+          btn.title = `${item.label} (${item.category})`;
+          btn.innerHTML = `
+            ${renderIconSvg(item.id, 20)}
+            <span class="icon-cell-label">${escapeHtml(item.label)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (iconPickerTargetHabitId) {
+              const target = state.habits.find((h) => h.id === iconPickerTargetHabitId);
+              if (target) {
+                target.icon = item.id;
+                saveState();
+                renderHabitsTab();
+                showToast(`Updated icon to ${item.label}`);
+              }
+            } else {
+              newHabitIconId = item.id;
+              updateNewHabitIconButton();
+            }
+            closeIconPicker();
+          });
+          fragment.appendChild(btn);
+        });
+        iconGridScrollEl.appendChild(fragment);
+      }
+
+      document.getElementById('open-icon-picker-btn').addEventListener('click', () => {
+        openIconPicker(null);
+      });
+
+      document.getElementById('close-icon-picker-btn').addEventListener('click', closeIconPicker);
+
+      iconPickerModal.addEventListener('click', (e) => {
+        if (e.target === iconPickerModal) {
+          closeIconPicker();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && iconPickerModal.classList.contains('open')) {
+          closeIconPicker();
+        }
+      });
+
+      iconSearchInput.addEventListener('input', () => {
+        iconSearchQuery = iconSearchInput.value;
+        clearIconSearchBtn.classList.toggle('visible', iconSearchQuery.length > 0);
+        renderPickerGrid();
+      });
+
+      clearIconSearchBtn.addEventListener('click', () => {
+        iconSearchQuery = '';
+        iconSearchInput.value = '';
+        clearIconSearchBtn.classList.remove('visible');
+        renderPickerGrid();
+        iconSearchInput.focus();
+      });
+
+      // ---------------------------------------------------------
+      // 8. CUSTOM FREQUENCY BUILDER (NEW & EDIT)
+      // ---------------------------------------------------------
+      function renderFrequencyBuilder(containerEl, scheduleObj, summaryEl, onChange) {
+        const modeBtns = containerEl.querySelectorAll('.freq-mode-pill');
+        const subEl = containerEl.querySelector('.freq-sub-controls');
+
+        const refresh = () => {
+          if (summaryEl) {
+            summaryEl.textContent = formatScheduleBadge(scheduleObj);
+          }
+          modeBtns.forEach((b) => {
+            b.classList.toggle('active', b.dataset.mode === scheduleObj.mode);
+          });
+
+          if (scheduleObj.mode === 'daily') {
+            subEl.style.display = 'none';
+            subEl.innerHTML = '';
+          } else if (scheduleObj.mode === 'days') {
+            subEl.style.display = 'flex';
+            subEl.innerHTML = DOW_SHORT.map((label, idx) => {
+              const active = (scheduleObj.days || []).includes(idx);
+              return `<button type="button" class="dow-toggle-btn ${active ? 'active' : ''}" data-dow="${idx}">${label.slice(0, 2)}</button>`;
+            }).join('');
+            subEl.querySelectorAll('.dow-toggle-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const dow = Number(btn.dataset.dow);
+                const set = new Set(scheduleObj.days || []);
+                if (set.has(dow) && set.size > 1) {
+                  set.delete(dow);
+                } else {
+                  set.add(dow);
+                }
+                scheduleObj.days = Array.from(set).sort((a, b) => a - b);
+                refresh();
+                onChange(scheduleObj);
+              });
+            });
+          } else if (scheduleObj.mode === 'weekly') {
+            subEl.style.display = 'flex';
+            subEl.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+              const active = (scheduleObj.weeklyCount || 3) === n;
+              return `<button type="button" class="stepper-pill ${active ? 'active' : ''}" data-wcount="${n}">${n}× / wk</button>`;
+            }).join('');
+            subEl.querySelectorAll('.stepper-pill').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                scheduleObj.weeklyCount = Number(btn.dataset.wcount);
+                refresh();
+                onChange(scheduleObj);
+              });
+            });
+          } else if (scheduleObj.mode === 'interval') {
+            subEl.style.display = 'flex';
+            subEl.innerHTML = [2, 3, 4, 5, 7].map((n) => {
+              const active = (scheduleObj.intervalDays || 2) === n;
+              return `<button type="button" class="stepper-pill ${active ? 'active' : ''}" data-intv="${n}">Every ${n} days</button>`;
+            }).join('');
+            subEl.querySelectorAll('.stepper-pill').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                scheduleObj.intervalDays = Number(btn.dataset.intv);
+                refresh();
+                onChange(scheduleObj);
+              });
+            });
+          }
+        };
+
+        modeBtns.forEach((btn) => {
+          btn.onclick = () => {
+            scheduleObj.mode = btn.dataset.mode;
+            if (scheduleObj.mode === 'days' && (!scheduleObj.days || scheduleObj.days.length === 0)) {
+              scheduleObj.days = [1, 3, 5];
+            }
+            refresh();
+            onChange(scheduleObj);
+          };
+        });
+
+        refresh();
+      }
+
+      // Initialize New Habit Frequency Builder
+      const newFreqBuilderEl = document.getElementById('new-freq-builder');
+      const newFreqSummaryEl = document.getElementById('new-freq-summary');
+      renderFrequencyBuilder(newFreqBuilderEl, newScheduleDraft, newFreqSummaryEl, () => {});
+
+      // ---------------------------------------------------------
+      // 9. INLINE HABIT PROGRESS AREA CHART (IN HABITS TAB)
+      // ---------------------------------------------------------
+      function renderInlineHabitAreaSvg(habit, color) {
+        const W = 640;
+        const H = 128;
+        const padL = 32;
+        const padR = 14;
+        const padT = 16;
+        const padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const today = new Date();
+        const days = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = addDays(today, -i);
+          const key = toDateKey(d);
+          days.push({
+            date: d,
+            key,
+            done: getCompletedSet(key).has(habit.id),
+            scheduled: isHabitScheduledOnDate(habit, key)
+          });
+        }
+
+        const sched = normalizeSchedule(habit);
+        let targetInWindow = 14;
+        if (sched.mode === 'weekly') {
+          targetInWindow = Math.max(1, Math.round((sched.weeklyCount || 4) * 2));
+        } else if (sched.mode === 'days') {
+          const schedDays = days.filter((d) => d.scheduled).length;
+          targetInWindow = Math.max(1, schedDays);
+        } else if (sched.mode === 'interval') {
+          const schedDays = days.filter((d) => d.scheduled).length;
+          targetInWindow = Math.max(1, schedDays);
+        }
+
+        let cumulativeDone = 0;
+        const series = days.map((d) => {
+          if (d.done) cumulativeDone++;
+          const pct = Math.min(100, Math.round((cumulativeDone / targetInWindow) * 100));
+          return { ...d, cumulativeDone, pct };
+        });
+
+        const points = series.map((item, idx) => {
+          const x = padL + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
+          const y = padT + plotH - (item.pct / 100) * plotH;
+          return { x, y, ...item };
+        });
+
+        let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const cpx = ((p0.x + p1.x) / 2).toFixed(1);
+          linePath += ` C ${cpx} ${p0.y.toFixed(1)}, ${cpx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+        const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+        const gradId = `inline-grad-${habit.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+        const gridLines = [0, 50, 100].map((val) => {
+          const y = (padT + plotH - (val / 100) * plotH).toFixed(1);
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E3DDD2" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="${padL - 6}" y="${Number(y) + 3}" text-anchor="end" font-size="9.5" fill="#8A938C">${val}%</text>
+          `;
+        }).join('');
+
+        const xLabels = points.map((p, idx) => {
+          if (idx % 3 !== 0 && idx !== points.length - 1) return '';
+          const label = `${MONTH_SHORT[p.date.getMonth()]} ${p.date.getDate()}`;
+          return `<text x="${p.x.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="#8A938C">${label}</text>`;
+        }).join('');
+
+        const dots = points.map((p) => {
+          const fill = p.done ? color : '#FAF8F5';
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${fill}" stroke="${color}" stroke-width="2" />`;
+        }).join('');
+
+        return {
+          totalDone: cumulativeDone,
+          target: targetInWindow,
+          finalPct: series[series.length - 1].pct,
+          svg: `
+            <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="14-day progress area chart for ${escapeHtml(habit.name)}">
+              <defs>
+                <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${color}" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="${color}" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              ${gridLines}
+              <path d="${areaPath}" fill="url(#${gradId})" />
+              <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" />
+              ${xLabels}
+              ${dots}
+            </svg>
+          `
+        };
+      }
+
+      // ---------------------------------------------------------
+      // 10. TAB 1: HABITS RENDER & INTERACTIONS
+      // ---------------------------------------------------------
+      const headingEl = document.getElementById('selected-date-heading');
+      const subHeadingEl = document.getElementById('selected-date-sub');
+      const jumpTodayBtn = document.getElementById('jump-today-btn');
+      const nextDayBtn = document.getElementById('next-day-btn');
+      const prevDayBtn = document.getElementById('prev-day-btn');
+      const dayStripEl = document.getElementById('day-strip');
+      const habitListEl = document.getElementById('habit-list');
+      const dailyCountLabel = document.getElementById('daily-count-label');
+      const dailyEncouragement = document.getElementById('daily-encouragement');
+      const progressRingCircle = document.getElementById('progress-ring-circle');
+
+      function renderHabitsTab() {
+        const todayKey = getTodayKey();
+        headingEl.textContent = formatFriendlyHeading(selectedDateKey);
+        subHeadingEl.textContent = formatFullSubtitle(selectedDateKey);
+
+        const isToday = selectedDateKey === todayKey;
+        jumpTodayBtn.style.display = isToday ? 'none' : 'inline-block';
+        nextDayBtn.disabled = selectedDateKey >= todayKey;
+
+        renderDayStrip();
+        renderDailyProgress();
+        renderHabitChecklist();
+        renderReflectionBox();
+      }
+
+      function renderDayStrip() {
+        const today = new Date();
+        dayStripEl.innerHTML = '';
+
+        for (let i = 13; i >= 0; i--) {
+          const d = addDays(today, -i);
+          const key = toDateKey(d);
+          const completedSet = getCompletedSet(key);
+          const scheduledHabits = state.habits.filter((h) => isHabitScheduledOnDate(h, key));
+          const pool = scheduledHabits.length > 0 ? scheduledHabits : state.habits;
+          const total = pool.length;
+          const doneCount = pool.filter((h) => completedSet.has(h.id)).length;
+
+          let dotClass = 'day-chip-dot';
+          if (total > 0 && doneCount >= total) {
+            dotClass += ' has-full';
+          } else if (doneCount > 0) {
+            dotClass += ' has-partial';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `day-chip ${key === selectedDateKey ? 'is-selected' : ''}`;
+          btn.setAttribute('aria-label', `${formatFullSubtitle(key)}: ${doneCount} of ${total} completed`);
+          btn.innerHTML = `
+            <span class="day-chip-dow">${DOW_SHORT[d.getDay()]}</span>
+            <span class="day-chip-num">${d.getDate()}</span>
+            <span class="${dotClass}"></span>
+          `;
+          btn.addEventListener('click', () => {
+            selectedDateKey = key;
+            renderHabitsTab();
+          });
+          dayStripEl.appendChild(btn);
+        }
+      }
+
+      function renderDailyProgress() {
+        const completedSet = getCompletedSet(selectedDateKey);
+        const scheduledHabits = state.habits.filter((h) => isHabitScheduledOnDate(h, selectedDateKey));
+        const pool = scheduledHabits.length > 0 ? scheduledHabits : state.habits;
+        const total = pool.length;
+        const done = state.habits.filter((h) => completedSet.has(h.id)).length;
+
+        dailyCountLabel.textContent = `${done} of ${total} scheduled`;
+
+        const ratio = total > 0 ? Math.min(1, done / total) : 0;
+        const circumference = 75.4;
+        const offset = circumference * (1 - ratio);
+        progressRingCircle.style.strokeDashoffset = offset.toFixed(2);
+
+        if (total === 0) {
+          dailyEncouragement.textContent = 'Add a small ritual to begin';
+        } else if (done === 0) {
+          dailyEncouragement.textContent = 'Start with whichever feels easiest';
+        } else if (done < total) {
+          dailyEncouragement.textContent = 'Gentle progress counts';
+        } else {
+          dailyEncouragement.textContent = 'Every scheduled ritual tended';
+        }
+      }
+
+      function renderHabitChecklist() {
+        habitListEl.innerHTML = '';
+
+        if (state.habits.length === 0) {
+          habitListEl.innerHTML = `
+            <div class="empty-state">
+              <p>Your journal page is fresh and open. Add a gentle daily ritual to begin tracking.</p>
+              <button type="button" class="add-toggle-btn" id="empty-add-trigger">+ Create first habit</button>
+            </div>
+          `;
+          document.getElementById('empty-add-trigger').addEventListener('click', () => {
+            document.getElementById('add-habit-drawer').classList.add('open');
+            document.getElementById('new-habit-name').focus();
+          });
+          return;
+        }
+
+        const completedSet = getCompletedSet(selectedDateKey);
+        const selectedDateObj = parseDateKey(selectedDateKey);
+
+        state.habits.forEach((habit, habitIdx) => {
+          const isCompleted = completedSet.has(habit.id);
+          const isScheduledToday = isHabitScheduledOnDate(habit, selectedDateKey);
+          const streak = computeHabitStreak(habit);
+          const schedule = normalizeSchedule(habit);
+          const chartColor = HABIT_CHART_COLORS[habitIdx % HABIT_CHART_COLORS.length];
+
+          // 7-day rolling dots ending on selectedDateKey
+          let dotsHtml = '';
+          for (let i = 6; i >= 0; i--) {
+            const dKey = toDateKey(addDays(selectedDateObj, -i));
+            const done = getCompletedSet(dKey).has(habit.id);
+            const sched = isHabitScheduledOnDate(habit, dKey);
+            const dotCls = done ? 'mini-dot done' : (sched ? 'mini-dot' : 'mini-dot rest');
+            dotsHtml += `<span class="${dotCls}" title="${dKey}"></span>`;
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = `habit-row-wrap ${isCompleted ? 'is-completed' : ''} ${!isScheduledToday ? 'is-rest-day' : ''}`;
+
+          const row = document.createElement('div');
+          row.className = 'habit-row';
+          row.innerHTML = `
+            <div class="habit-left">
+              <button type="button" class="check-btn" aria-pressed="${isCompleted}" aria-label="Mark ${escapeHtml(habit.name)} as ${isCompleted ? 'incomplete' : 'complete'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </button>
+              <button type="button" class="habit-icon-box" title="Change icon" aria-label="Change icon for ${escapeHtml(habit.name)}">
+                ${renderIconSvg(habit.icon, 18)}
+              </button>
+              <div class="habit-info">
+                <div class="habit-name">${escapeHtml(habit.name)}</div>
+                <div class="habit-meta-line">
+                  <button type="button" class="habit-freq-badge" title="Customize schedule">${escapeHtml(formatScheduleBadge(schedule))}</button>
+                  ${!isScheduledToday ? '<span class="rest-tag">Rest day · optional</span>' : ''}
+                </div>
+              </div>
+            </div>
+            <div class="habit-right">
+              <div class="mini-dots" aria-hidden="true">${dotsHtml}</div>
+              <span class="streak-pill ${streak === 0 ? 'zero' : ''}" title="Active streak">
+                ${streak}d
+              </span>
+              <button type="button" class="row-action-btn toggle-inline-chart-btn ${expandedInlineChartHabitId === habit.id ? 'is-active' : ''}" title="View 14-day progress area chart" aria-label="Toggle progress chart for ${escapeHtml(habit.name)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                </svg>
+              </button>
+              <button type="button" class="row-action-btn delete delete-habit-btn" title="Remove habit" aria-label="Remove ${escapeHtml(habit.name)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          row.querySelector('.check-btn').addEventListener('click', () => {
+            toggleHabitCompletion(habit.id);
+          });
+
+          row.querySelector('.habit-icon-box').addEventListener('click', () => {
+            openIconPicker(habit.id);
+          });
+
+          row.querySelector('.habit-freq-badge').addEventListener('click', () => {
+            editingFreqHabitId = editingFreqHabitId === habit.id ? null : habit.id;
+            renderHabitChecklist();
+          });
+
+          row.querySelector('.toggle-inline-chart-btn').addEventListener('click', () => {
+            expandedInlineChartHabitId = expandedInlineChartHabitId === habit.id ? null : habit.id;
+            renderHabitChecklist();
+          });
+
+          row.querySelector('.delete-habit-btn').addEventListener('click', () => {
+            deleteHabitWithUndo(habit.id);
+          });
+
+          wrap.appendChild(row);
+
+          // Inline 14-day progress area chart drawer if active
+          if (expandedInlineChartHabitId === habit.id) {
+            const chartData = renderInlineHabitAreaSvg(habit, chartColor);
+            const chartDrawer = document.createElement('div');
+            chartDrawer.className = 'inline-chart-drawer';
+            chartDrawer.innerHTML = `
+              <div class="inline-chart-head">
+                <span class="inline-chart-title">14-Day Progress Trajectory</span>
+                <div class="inline-chart-meta">
+                  <span>${chartData.totalDone} of ${chartData.target} target (${chartData.finalPct}%)</span>
+                  <button type="button" class="inline-open-charts-link open-full-charts-btn">All Charts →</button>
+                </div>
+              </div>
+              ${chartData.svg}
+            `;
+            chartDrawer.querySelector('.open-full-charts-btn').addEventListener('click', () => {
+              switchTab('charts');
+            });
+            wrap.appendChild(chartDrawer);
+          }
+
+          // Inline Frequency Editor Drawer if active for this habit
+          if (editingFreqHabitId === habit.id) {
+            const editor = document.createElement('div');
+            editor.className = 'inline-freq-editor';
+            editor.innerHTML = `
+              <div class="freq-mode-row">
+                <span class="freq-label-hint">Edit Schedule: <strong class="edit-freq-summary" style="color:var(--ink-pine);">${escapeHtml(formatScheduleBadge(schedule))}</strong></span>
+                <div class="freq-mode-pills">
+                  <button type="button" class="freq-mode-pill" data-mode="daily">Every day</button>
+                  <button type="button" class="freq-mode-pill" data-mode="days">Specific days</button>
+                  <button type="button" class="freq-mode-pill" data-mode="weekly">Times / week</button>
+                  <button type="button" class="freq-mode-pill" data-mode="interval">Every N days</button>
+                  <button type="button" class="stepper-pill active close-freq-edit-btn" style="margin-left:4px;">Done</button>
+                </div>
+              </div>
+              <div class="freq-sub-controls" style="display:none;"></div>
+            `;
+            renderFrequencyBuilder(
+              editor,
+              schedule,
+              editor.querySelector('.edit-freq-summary'),
+              (updatedSched) => {
+                habit.schedule = { ...updatedSched };
+                saveState();
+                renderDayStrip();
+                renderDailyProgress();
+              }
+            );
+            editor.querySelector('.close-freq-edit-btn').addEventListener('click', () => {
+              editingFreqHabitId = null;
+              renderHabitsTab();
+            });
+            wrap.appendChild(editor);
+          }
+
+          habitListEl.appendChild(wrap);
+        });
+      }
+
+      function toggleHabitCompletion(habitId) {
+        const set = getCompletedSet(selectedDateKey);
+        const nowCompleted = !set.has(habitId);
+        if (nowCompleted) {
+          set.add(habitId);
+        } else {
+          set.delete(habitId);
+        }
+        state.logs[selectedDateKey] = Array.from(set);
+        saveState();
+        playWoodenChime(nowCompleted);
+        renderHabitsTab();
+      }
+
+      function deleteHabitWithUndo(habitId) {
+        const idx = state.habits.findIndex((h) => h.id === habitId);
+        if (idx === -1) return;
+        const removedHabit = state.habits[idx];
+        const removedLogsSnapshot = {};
+        Object.keys(state.logs).forEach((k) => {
+          removedLogsSnapshot[k] = [...state.logs[k]];
+          state.logs[k] = state.logs[k].filter((id) => id !== habitId);
+        });
+
+        state.habits.splice(idx, 1);
+        saveState();
+        renderHabitsTab();
+
+        showToast(`Removed "${removedHabit.name}"`, () => {
+          state.habits.splice(idx, 0, removedHabit);
+          state.logs = removedLogsSnapshot;
+          saveState();
+          renderHabitsTab();
+        });
+      }
+
+      // Date Navigation Listeners
+      prevDayBtn.addEventListener('click', () => {
+        selectedDateKey = toDateKey(addDays(parseDateKey(selectedDateKey), -1));
+        renderHabitsTab();
+      });
+
+      nextDayBtn.addEventListener('click', () => {
+        const todayKey = getTodayKey();
+        if (selectedDateKey < todayKey) {
+          selectedDateKey = toDateKey(addDays(parseDateKey(selectedDateKey), 1));
+          renderHabitsTab();
+        }
+      });
+
+      jumpTodayBtn.addEventListener('click', () => {
+        selectedDateKey = getTodayKey();
+        renderHabitsTab();
+      });
+
+      // Add Habit Drawer Controls
+      const addDrawer = document.getElementById('add-habit-drawer');
+      const toggleDrawerBtn = document.getElementById('toggle-add-drawer-btn');
+      const newHabitNameInput = document.getElementById('new-habit-name');
+
+      toggleDrawerBtn.addEventListener('click', () => {
+        const willOpen = !addDrawer.classList.contains('open');
+        addDrawer.classList.toggle('open', willOpen);
+        if (willOpen) {
+          newHabitNameInput.focus();
+        }
+      });
+
+      document.getElementById('add-habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = newHabitNameInput.value.trim();
+        if (!name) return;
+
+        state.habits.push({
+          id: 'h-' + Date.now().toString(36),
+          name,
+          icon: newHabitIconId,
+          schedule: {
+            mode: newScheduleDraft.mode,
+            days: [...(newScheduleDraft.days || [1, 3, 5])],
+            weeklyCount: newScheduleDraft.weeklyCount || 4,
+            intervalDays: newScheduleDraft.intervalDays || 2
+          },
+          createdAt: selectedDateKey
+        });
+
+        saveState();
+        newHabitNameInput.value = '';
+        addDrawer.classList.remove('open');
+        renderHabitsTab();
+        showToast(`Added "${name}"`);
+      });
+
+      // ---------------------------------------------------------
+      // 11. ENHANCED FIELD NOTES & MOOD SCRATCHPAD
+      // ---------------------------------------------------------
+      const noteInput = document.getElementById('daily-note-input');
+      const noteStatus = document.getElementById('note-save-status');
+      const moodPillsRow = document.getElementById('mood-pills-row');
+      const promptTextEl = document.getElementById('reflection-prompt-text');
+      const wordCountEl = document.getElementById('note-word-count');
+      const pastNotesDrawer = document.getElementById('past-notes-drawer');
+      const togglePastNotesBtn = document.getElementById('toggle-past-notes-btn');
+      const pastNotesBtnLabel = document.getElementById('past-notes-btn-label');
+      let noteSaveTimeout = null;
+
+      function updateWordCount(text) {
+        const trimmed = text.trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      }
+
+      function renderMoodPills() {
+        const currentMood = state.moods[selectedDateKey] || '';
+        moodPillsRow.innerHTML = '';
+        MOOD_OPTIONS.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `mood-pill ${currentMood === m.id ? 'active' : ''}`;
+          btn.innerHTML = `${renderIconSvg(m.icon, 13)}<span>${m.label}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.moods[selectedDateKey] === m.id) {
+              delete state.moods[selectedDateKey];
+            } else {
+              state.moods[selectedDateKey] = m.id;
+            }
+            saveState();
+            renderMoodPills();
+            if (pastNotesOpen) renderPastNotesDrawer();
+          });
+          moodPillsRow.appendChild(btn);
+        });
+      }
+
+      function renderPastNotesDrawer() {
+        const entries = Object.entries(state.notes)
+          .filter(([, text]) => text && text.trim().length > 0)
+          .sort((a, b) => b[0].localeCompare(a[0]));
+
+        pastNotesBtnLabel.textContent = entries.length > 0 ? `Past entries (${entries.length})` : 'Past entries';
+        pastNotesDrawer.classList.toggle('open', pastNotesOpen);
+        togglePastNotesBtn.classList.toggle('active', pastNotesOpen);
+
+        if (!pastNotesOpen) return;
+
+        if (entries.length === 0) {
+          pastNotesDrawer.innerHTML = `<div style="font-size:0.82rem;color:var(--ink-muted);text-align:center;padding:12px;">No saved reflections yet. Write your first note above.</div>`;
+          return;
+        }
+
+        pastNotesDrawer.innerHTML = '';
+        entries.slice(0, 12).forEach(([dKey, text]) => {
+          const moodId = state.moods[dKey];
+          const moodObj = MOOD_OPTIONS.find((m) => m.id === moodId);
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.className = 'past-note-item';
+          itemBtn.innerHTML = `
+            <div class="past-note-item-head">
+              <span>${formatFriendlyHeading(dKey)} · ${formatFullSubtitle(dKey)}</span>
+              <span>${moodObj ? moodObj.label : ''}</span>
+            </div>
+            <div class="past-note-item-body">${escapeHtml(text)}</div>
+          `;
+          itemBtn.addEventListener('click', () => {
+            selectedDateKey = dKey;
+            renderHabitsTab();
+          });
+          pastNotesDrawer.appendChild(itemBtn);
+        });
+      }
+
+      function renderReflectionBox() {
+        const text = state.notes[selectedDateKey] || '';
+        noteInput.value = text;
+        noteStatus.textContent = 'Saved locally';
+        promptTextEl.textContent = REFLECTION_PROMPTS[currentPromptIdx % REFLECTION_PROMPTS.length];
+        updateWordCount(text);
+        renderMoodPills();
+        renderPastNotesDrawer();
+      }
+
+      noteInput.addEventListener('input', () => {
+        noteStatus.textContent = 'Writing...';
+        updateWordCount(noteInput.value);
+        clearTimeout(noteSaveTimeout);
+        noteSaveTimeout = setTimeout(() => {
+          state.notes[selectedDateKey] = noteInput.value;
+          saveState();
+          noteStatus.textContent = 'Saved locally';
+          renderPastNotesDrawer();
+        }, 320);
+      });
+
+      document.getElementById('shuffle-prompt-btn').addEventListener('click', () => {
+        currentPromptIdx = (currentPromptIdx + 1) % REFLECTION_PROMPTS.length;
+        promptTextEl.textContent = REFLECTION_PROMPTS[currentPromptIdx];
+      });
+
+      document.getElementById('insert-prompt-btn').addEventListener('click', () => {
+        const prompt = REFLECTION_PROMPTS[currentPromptIdx % REFLECTION_PROMPTS.length];
+        const prefix = noteInput.value.trim().length > 0 ? '\n' : '';
+        noteInput.value = `${noteInput.value}${prefix}${prompt}\n`;
+        noteInput.dispatchEvent(new Event('input'));
+        noteInput.focus();
+      });
+
+      document.querySelectorAll('.snippet-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const snippet = chip.dataset.snippet || '';
+          const prefix = noteInput.value.trim().length > 0 ? '\n' : '';
+          noteInput.value = `${noteInput.value}${prefix}${snippet}`;
+          noteInput.dispatchEvent(new Event('input'));
+          noteInput.focus();
+        });
+      });
+
+      togglePastNotesBtn.addEventListener('click', () => {
+        pastNotesOpen = !pastNotesOpen;
+        renderPastNotesDrawer();
+      });
+
+      // ---------------------------------------------------------
+      // 12. TAB 2: CHARTS & ANALYTICS
+      // ---------------------------------------------------------
+      document.querySelectorAll('.range-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.range-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          chartRangeDays = Number(pill.dataset.range);
+          renderChartsTab();
+        });
+      });
+
+      function renderChartsTab() {
+        const today = new Date();
+        const rangeDates = [];
+        for (let i = chartRangeDays - 1; i >= 0; i--) {
+          const d = addDays(today, -i);
+          rangeDates.push({ date: d, key: toDateKey(d) });
+        }
+
+        // Compute overall daily scheduled completion percentages
+        let totalCompletedInRange = 0;
+        let totalTargetInRange = 0;
+
+        const dailySeries = rangeDates.map((item) => {
+          const set = getCompletedSet(item.key);
+          const scheduledForDay = state.habits.filter((h) => isHabitScheduledOnDate(h, item.key));
+          const targetPool = scheduledForDay.length > 0 ? scheduledForDay : state.habits;
+          const done = state.habits.filter((h) => set.has(h.id)).length;
+          const target = targetPool.length;
+          totalCompletedInRange += done;
+          totalTargetInRange += target;
+          const pct = target > 0 ? Math.min(100, Math.round((done / target) * 100)) : 0;
+          return { ...item, done, target, pct };
+        });
+
+        const avgRate = totalTargetInRange > 0
+          ? Math.min(100, Math.round((totalCompletedInRange / totalTargetInRange) * 100))
+          : 0;
+        const streaks = computeOverallStreaks();
+
+        document.getElementById('metric-rate').textContent = `${avgRate}%`;
+        document.getElementById('metric-rate-sub').textContent = `Last ${chartRangeDays} days`;
+        document.getElementById('metric-current-streak').textContent = `${streaks.current}d`;
+        document.getElementById('metric-best-streak').textContent = `${streaks.best}d`;
+        document.getElementById('metric-total-checkins').textContent = String(totalCompletedInRange);
+        document.getElementById('bar-chart-subtitle').textContent =
+          `Target adherence over the last ${chartRangeDays} days`;
+
+        renderAreaChart(dailySeries);
+        renderConsistencyBars(rangeDates);
+        renderHeatmap();
+      }
+
+      function renderAreaChart(series) {
+        const svg = document.getElementById('area-chart-svg');
+        const tooltip = document.getElementById('area-tooltip');
+        const container = document.getElementById('area-chart-container');
+
+        const W = 680;
+        const H = 205;
+        const padL = 38;
+        const padR = 16;
+        const padT = 18;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        if (series.length === 0) {
+          svg.innerHTML = '';
+          return;
+        }
+
+        const points = series.map((item, idx) => {
+          const x = padL + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
+          const y = padT + plotH - (item.pct / 100) * plotH;
+          return { x, y, ...item };
+        });
+
+        let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const cpx = ((p0.x + p1.x) / 2).toFixed(1);
+          linePath += ` C ${cpx} ${p0.y.toFixed(1)}, ${cpx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+
+        const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+        const gridValues = [0, 50, 100];
+        const gridLines = gridValues.map((val) => {
+          const y = (padT + plotH - (val / 100) * plotH).toFixed(1);
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E3DDD2" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="#8A938C">${val}%</text>
+          `;
+        }).join('');
+
+        const step = series.length <= 7 ? 1 : series.length <= 14 ? 2 : 4;
+        const xLabels = points.map((p, idx) => {
+          if (idx % step !== 0 && idx !== points.length - 1) return '';
+          const label = `${MONTH_SHORT[p.date.getMonth()]} ${p.date.getDate()}`;
+          return `<text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A938C">${label}</text>`;
+        }).join('');
+
+        const circles = points.map((p, idx) => `
+          <g class="chart-point-group" data-idx="${idx}" style="cursor:pointer;">
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="transparent" />
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#FAF8F5" stroke="#3B6E52" stroke-width="2.2" />
+          </g>
+        `).join('');
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="mossAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B6E52" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#3B6E52" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#mossAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="#3B6E52" stroke-width="2.5" stroke-linecap="round" />
+          ${xLabels}
+          ${circles}
+        `;
+
+        svg.querySelectorAll('.chart-point-group').forEach((g) => {
+          const idx = Number(g.dataset.idx);
+          const pt = points[idx];
+          g.addEventListener('mouseenter', () => {
+            const rect = container.getBoundingClientRect();
+            const leftPx = (pt.x / W) * rect.width;
+            const topPx = (pt.y / H) * rect.height;
+            tooltip.style.left = `${leftPx}px`;
+            tooltip.style.top = `${topPx}px`;
+            tooltip.textContent = `${MONTH_SHORT[pt.date.getMonth()]} ${pt.date.getDate()}: ${pt.pct}% (${pt.done}/${pt.target})`;
+            tooltip.classList.add('visible');
+          });
+          g.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('visible');
+          });
+        });
+      }
+
+      function renderConsistencyBars(rangeDates) {
+        const container = document.getElementById('consistency-list');
+        container.innerHTML = '';
+
+        if (state.habits.length === 0) {
+          container.innerHTML = `<p style="color:var(--ink-sage);font-size:0.88rem;">Add habits in the Habits tab to see per-habit consistency.</p>`;
+          return;
+        }
+
+        const stats = state.habits.map((habit) => {
+          const sched = normalizeSchedule(habit);
+          let completedDays = 0;
+          rangeDates.forEach((d) => {
+            if (getCompletedSet(d.key).has(habit.id)) completedDays++;
+          });
+
+          let targetDays = rangeDates.length;
+          if (sched.mode === 'weekly') {
+            targetDays = Math.max(1, Math.round((sched.weeklyCount / 7) * rangeDates.length));
+          } else if (sched.mode === 'days' || sched.mode === 'interval') {
+            const schedCount = rangeDates.filter((d) => isHabitScheduledOnDate(habit, d.key)).length;
+            targetDays = Math.max(1, schedCount);
+          }
+
+          const pct = Math.min(100, Math.round((completedDays / targetDays) * 100));
+          return { habit, completedDays, targetDays, pct };
+        }).sort((a, b) => b.pct - a.pct);
+
+        stats.forEach(({ habit, completedDays, targetDays, pct }) => {
+          const item = document.createElement('div');
+          item.className = 'consistency-item';
+          item.innerHTML = `
+            <div class="consistency-meta">
+              <span class="consistency-name">
+                <span style="color:var(--accent-moss);display:inline-flex;">${renderIconSvg(habit.icon, 16)}</span>
+                ${escapeHtml(habit.name)}
+              </span>
+              <span class="consistency-stat">${completedDays}/${targetDays} target (${pct}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${pct < 50 ? 'warm' : ''}" style="width: ${pct}%;"></div>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      function renderHeatmap() {
+        const grid = document.getElementById('heatmap-grid');
+        grid.innerHTML = '';
+
+        const today = new Date();
+        const start = addDays(today, -27);
+        const startDow = start.getDay();
+
+        DOW_SHORT.forEach((dow) => {
+          const lbl = document.createElement('div');
+          lbl.className = 'heatmap-dow-label';
+          lbl.textContent = dow;
+          grid.appendChild(lbl);
+        });
+
+        for (let b = 0; b < startDow; b++) {
+          const empty = document.createElement('div');
+          grid.appendChild(empty);
+        }
+
+        for (let i = 0; i < 28; i++) {
+          const d = addDays(start, i);
+          const key = toDateKey(d);
+          const set = getCompletedSet(key);
+          const scheduledForDay = state.habits.filter((h) => isHabitScheduledOnDate(h, key));
+          const targetPool = scheduledForDay.length > 0 ? scheduledForDay : state.habits;
+          const total = targetPool.length;
+          const done = state.habits.filter((h) => set.has(h.id)).length;
+          const ratio = total > 0 ? Math.min(1, done / total) : 0;
+
+          let lvl = 0;
+          if (ratio > 0 && ratio < 0.35) lvl = 1;
+          else if (ratio >= 0.35 && ratio < 0.65) lvl = 2;
+          else if (ratio >= 0.65 && ratio < 1) lvl = 3;
+          else if (ratio >= 1 && total > 0) lvl = 4;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `heat-cell heat-lvl-${lvl}`;
+          cell.title = `${formatFullSubtitle(key)}: ${done} of ${total} completed`;
+          cell.innerHTML = `<span>${d.getDate()}</span>`;
+          cell.addEventListener('click', () => {
+            selectedDateKey = key;
+            switchTab('habits');
+          });
+          grid.appendChild(cell);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 13. FOOTER UTILITIES (SOUND, EXPORT, IMPORT, SAMPLE RESET)
+      // ---------------------------------------------------------
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      function updateSoundButton() {
+        soundToggleBtn.textContent = `Sound: ${state.settings.soundEnabled ? 'On' : 'Off'}`;
+      }
+      updateSoundButton();
+
+      soundToggleBtn.addEventListener('click', () => {
+        state.settings.soundEnabled = !state.settings.soundEnabled;
+        saveState();
+        updateSoundButton();
+        if (state.settings.soundEnabled) playWoodenChime(true);
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunlit-linen-habits-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported journal backup');
+      });
+
+      const importFileInput = document.getElementById('import-file-input');
+      document.getElementById('import-json-btn').addEventListener('click', () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.habits)) {
+              throw new Error('Invalid format');
+            }
+            state = {
+              habits: parsed.habits.map((h) => ({ ...h, schedule: normalizeSchedule(h) })),
+              logs: parsed.logs || {},
+              notes: parsed.notes || {},
+              moods: parsed.moods || {},
+              settings: { soundEnabled: parsed.settings?.soundEnabled !== false }
+            };
+            saveState();
+            updateSoundButton();
+            renderHabitsTab();
+            renderChartsTab();
+            showToast('Imported habit journal');
+          } catch (err) {
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.readAsText(file);
+        importFileInput.value = '';
+      });
+
+      document.getElementById('reset-sample-btn').addEventListener('click', () => {
+        const previousSnapshot = JSON.parse(JSON.stringify(state));
+        state = buildSampleData();
+        saveState();
+        selectedDateKey = getTodayKey();
+        renderHabitsTab();
+        renderChartsTab();
+        showToast('Restored cozy sample data', () => {
+          state = previousSnapshot;
+          saveState();
+          renderHabitsTab();
+          renderChartsTab();
+        });
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Initial render
+      updateNewHabitIconButton();
+      renderHabitsTab();
+    })();
+  </script>
+</body>
+</html>
